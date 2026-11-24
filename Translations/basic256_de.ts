@@ -860,7 +860,7 @@
     <message>
         <location filename="../PreferencesWin.cpp" line="34"/>
         <source>BASIC-256 Preferences and Settings</source>
-        <translation type="unfinished"></translation>
+        <translation>BASIC-256 Einstellungen</translation>
     </message>
     <message>
         <location filename="../PreferencesWin.cpp" line="39"/>
@@ -890,17 +890,397 @@
     <message>
         <location filename="../PreferencesWin.cpp" line="72"/>
         <source>Cancel</source>
-        <translation type="unfinished">Abbrechen</translation>
+        <translation>Abbrechen</translation>
     </message>
     <message>
         <location filename="../PreferencesWin.cpp" line="74"/>
         <source>Save</source>
-        <translation type="unfinished">Speichern</translation>
+        <translation>Speichern</translation>
     </message>
     <message>
         <location filename="../PreferencesWin.cpp" line="110"/>
         <source>Preferences and settings have been saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Die Einstellungen wurden gespeichert.</translation>
+    </message>
+    <message>
+        <source>Advanced Preferences Password:</source>
+        <translation>Passwort für erweiterte Einstellungen:</translation>
+    </message>
+    <message>
+        <source>Allow SYSTEM statement:</source>
+        <translation>SYSTEM-Anweisung erlauben:</translation>
+    </message>
+    <message>
+        <source>Do not allow</source>
+        <translation>Nicht erlauben</translation>
+    </message>
+    <message>
+        <source>Ask confirmation from user</source>
+        <translation>Benutzer um Bestätigung bitten</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Erlauben</translation>
+    </message>
+    <message>
+        <source>Allow files outside the program&apos;s folder:</source>
+        <translation>Dateien außerhalb des Programmordners erlauben:</translation>
+    </message>
+    <message>
+        <source>NETLISTEN accepts connections from other machines</source>
+        <translation>NETLISTEN nimmt Verbindungen von anderen Rechnern an</translation>
+    </message>
+    <message>
+        <source>Allow PORTIN/PORTOUT statements:</source>
+        <translation>PORTIN/PORTOUT-Anweisungen erlauben:</translation>
+    </message>
+    <message>
+        <source>GETSETTING/SETSETTING access level:</source>
+        <translation>Zugriffsstufe für GETSETTING/SETSETTING:</translation>
+    </message>
+    <message>
+        <source>Get / set only owned settings</source>
+        <translation>Nur eigene Einstellungen lesen / schreiben</translation>
+    </message>
+    <message>
+        <source>Get any settings / set only owned settings</source>
+        <translation>Alle Einstellungen lesen / nur eigene schreiben</translation>
+    </message>
+    <message>
+        <source>Full access (get/set) to settings</source>
+        <translation>Voller Zugriff (lesen/schreiben) auf Einstellungen</translation>
+    </message>
+    <message>
+        <source>Allow programs to use persistent settings (SETSETTING statement)</source>
+        <translation>Programmen dauerhafte Einstellungen erlauben (SETSETTING-Anweisung)</translation>
+    </message>
+    <message>
+        <source>Browse persistent settings</source>
+        <translation>Dauerhafte Einstellungen anzeigen</translation>
+    </message>
+    <message>
+        <source>Clear all persistent settings</source>
+        <translation>Alle dauerhaften Einstellungen löschen</translation>
+    </message>
+    <message>
+        <source>Max number of settings for each program:</source>
+        <translation>Höchstzahl an Einstellungen je Programm:</translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation>Unbegrenzt</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Programmstart</translation>
+    </message>
+    <message>
+        <source>Restore last windows position on start</source>
+        <translation>Letzte Fensterpositionen beim Start wiederherstellen</translation>
+    </message>
+    <message>
+        <source>Runtime handling of bad type conversions:</source>
+        <translation>Verhalten bei fehlerhafter Typumwandlung zur Laufzeit:</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Ignorieren</translation>
+    </message>
+    <message>
+        <source>Warn</source>
+        <translation>Warnen</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Fehler</translation>
+    </message>
+    <message>
+        <source>Runtime handling of unassigned variables:</source>
+        <translation>Verhalten bei nicht zugewiesenen Variablen zur Laufzeit:</translation>
+    </message>
+    <message>
+        <source>Warn when overwriting an existing file</source>
+        <translation>Warnen, wenn eine vorhandene Datei überschrieben wird</translation>
+    </message>
+    <message>
+        <source>Number of digits to print numbers:</source>
+        <translation>Anzahl der Stellen bei der Zahlenausgabe:</translation>
+    </message>
+    <message>
+        <source>Use localized decimal point on floating point numbers</source>
+        <translation>Landesübliches Dezimalzeichen für Gleitkommazahlen verwenden</translation>
+    </message>
+    <message>
+        <source>Always show decimal point on floating point numbers</source>
+        <translation>Dezimalzeichen bei Gleitkommazahlen immer anzeigen</translation>
+    </message>
+    <message>
+        <source>Debugging Speed:</source>
+        <translation>Debug-Geschwindigkeit:</translation>
+    </message>
+    <message>
+        <source>Fast</source>
+        <translation>Schnell</translation>
+    </message>
+    <message>
+        <source>Slow</source>
+        <translation>Langsam</translation>
+    </message>
+    <message>
+        <source>Volume:</source>
+        <translation>Lautstärke:</translation>
+    </message>
+    <message>
+        <source>Sound sample rate:</source>
+        <translation>Abtastrate:</translation>
+    </message>
+    <message>
+        <source>Min. period to normalize louder sounds:</source>
+        <translation>Mindestdauer zum Angleichen lauterer Töne:</translation>
+    </message>
+    <message>
+        <source>Period to restore volume after louder sound:</source>
+        <translation>Dauer bis zur Wiederherstellung der Lautstärke nach lauterem Ton:</translation>
+    </message>
+    <message>
+        <source>Printer:</source>
+        <translation>Drucker:</translation>
+    </message>
+    <message>
+        <source>PDF File Output</source>
+        <translation>Ausgabe in PDF-Datei</translation>
+    </message>
+    <message>
+        <source>Paper:</source>
+        <translation>Papier:</translation>
+    </message>
+    <message>
+        <source>PDF File Name:</source>
+        <translation>PDF-Dateiname:</translation>
+    </message>
+    <message>
+        <source>Printer Resolution:</source>
+        <translation>Druckauflösung:</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Hoch</translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation>Bildschirm</translation>
+    </message>
+    <message>
+        <source>Orientation:</source>
+        <translation>Ausrichtung:</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Hochformat</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Querformat</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>Benutzer</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Ton</translation>
+    </message>
+    <message>
+        <source>Printing</source>
+        <translation>Drucken</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Erweitert</translation>
+    </message>
+    <message>
+        <source>File name required for PDF output.</source>
+        <translation>Für die PDF-Ausgabe ist ein Dateiname nötig.</translation>
+    </message>
+    <message>
+        <source>digits</source>
+        <translation>Stellen</translation>
+    </message>
+    <message>
+        <source>pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>ms</source>
+        <translation>ms</translation>
+    </message>
+    <message>
+        <source>Delete persistent settings</source>
+        <translation>Dauerhafte Einstellungen löschen</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete persistent settings for all programs?</source>
+        <translation>Wollen Sie die dauerhaften Einstellungen aller Programme wirklich löschen?</translation>
+    </message>
+    <message>
+        <source>50 keys</source>
+        <translation>50 Schlüssel</translation>
+    </message>
+    <message>
+        <source>100 keys</source>
+        <translation>100 Schlüssel</translation>
+    </message>
+    <message>
+        <source>200 keys</source>
+        <translation>200 Schlüssel</translation>
+    </message>
+    <message>
+        <source>44100 Hz</source>
+        <translation>44100 Hz</translation>
+    </message>
+    <message>
+        <source>32000 Hz</source>
+        <translation>32000 Hz</translation>
+    </message>
+    <message>
+        <source>22050 Hz</source>
+        <translation>22050 Hz</translation>
+    </message>
+    <message>
+        <source>16000 Hz</source>
+        <translation>16000 Hz</translation>
+    </message>
+    <message>
+        <source>11025 Hz</source>
+        <translation>11025 Hz</translation>
+    </message>
+    <message>
+        <source>8000 Hz</source>
+        <translation>8000 Hz</translation>
+    </message>
+    <message>
+        <source>4400 Hz</source>
+        <translation>4400 Hz</translation>
+    </message>
+    <message>
+        <source>A0 (841 x 1189 mm)</source>
+        <translation>A0 (841 x 1189 mm)</translation>
+    </message>
+    <message>
+        <source>A1 (594 x 841 mm)</source>
+        <translation>A1 (594 x 841 mm)</translation>
+    </message>
+    <message>
+        <source>A2 (420 x 594 mm)</source>
+        <translation>A2 (420 x 594 mm)</translation>
+    </message>
+    <message>
+        <source>A3 (297 x 420 mm)</source>
+        <translation>A3 (297 x 420 mm)</translation>
+    </message>
+    <message>
+        <source>A4 (210 x 297 mm, 8.26 x 11.69 inches)</source>
+        <translation>A4 (210 x 297 mm, 8,26 x 11,69 Zoll)</translation>
+    </message>
+    <message>
+        <source>A5 (148 x 210 mm)</source>
+        <translation>A5 (148 x 210 mm)</translation>
+    </message>
+    <message>
+        <source>A6 (105 x 148 mm)</source>
+        <translation>A6 (105 x 148 mm)</translation>
+    </message>
+    <message>
+        <source>A7 (74 x 105 mm)</source>
+        <translation>A7 (74 x 105 mm)</translation>
+    </message>
+    <message>
+        <source>A8 (52 x 74 mm)</source>
+        <translation>A8 (52 x 74 mm)</translation>
+    </message>
+    <message>
+        <source>A9 (37 x 52 mm)</source>
+        <translation>A9 (37 x 52 mm)</translation>
+    </message>
+    <message>
+        <source>B0 (1000 x 1414 mm)</source>
+        <translation>B0 (1000 x 1414 mm)</translation>
+    </message>
+    <message>
+        <source>B1 (707 x 1000 mm)</source>
+        <translation>B1 (707 x 1000 mm)</translation>
+    </message>
+    <message>
+        <source>B2 (500 x 707 mm)</source>
+        <translation>B2 (500 x 707 mm)</translation>
+    </message>
+    <message>
+        <source>B3 (353 x 500 mm)</source>
+        <translation>B3 (353 x 500 mm)</translation>
+    </message>
+    <message>
+        <source>B4 (250 x 353 mm)</source>
+        <translation>B4 (250 x 353 mm)</translation>
+    </message>
+    <message>
+        <source>B5 (176 x 250 mm, 6.93 x 9.84 inches)</source>
+        <translation>B5 (176 x 250 mm, 6,93 x 9,84 Zoll)</translation>
+    </message>
+    <message>
+        <source>B6 (125 x 176 mm)</source>
+        <translation>B6 (125 x 176 mm)</translation>
+    </message>
+    <message>
+        <source>B7 (88 x 125 mm)</source>
+        <translation>B7 (88 x 125 mm)</translation>
+    </message>
+    <message>
+        <source>B8 (62 x 88 mm)</source>
+        <translation>B8 (62 x 88 mm)</translation>
+    </message>
+    <message>
+        <source>B9 (33 x 62 mm)</source>
+        <translation>B9 (33 x 62 mm)</translation>
+    </message>
+    <message>
+        <source>B10 (31 x 44 mm)</source>
+        <translation>B10 (31 x 44 mm)</translation>
+    </message>
+    <message>
+        <source>#5 Envelope (163 x 229 mm)</source>
+        <translation>Umschlag #5 (163 x 229 mm)</translation>
+    </message>
+    <message>
+        <source>#10 Envelope (105 x 241 mm)</source>
+        <translation>Umschlag #10 (105 x 241 mm)</translation>
+    </message>
+    <message>
+        <source>DLE (110 x 220 mm)</source>
+        <translation>DLE (110 x 220 mm)</translation>
+    </message>
+    <message>
+        <source>Executive (7.5 x 10 inches, 190.5 x 254 mm)</source>
+        <translation>Executive (7,5 x 10 Zoll, 190,5 x 254 mm)</translation>
+    </message>
+    <message>
+        <source>Folio (210 x 330 mm)</source>
+        <translation>Folio (210 x 330 mm)</translation>
+    </message>
+    <message>
+        <source>Ledger (431.8 x 279.4 mm)</source>
+        <translation>Ledger (431,8 x 279,4 mm)</translation>
+    </message>
+    <message>
+        <source>Legal (8.5 x 14 inches, 215.9 x 355.6 mm)</source>
+        <translation>Legal (8,5 x 14 Zoll, 215,9 x 355,6 mm)</translation>
+    </message>
+    <message>
+        <source>Letter (8.5 x 11 inches, 215.9 x 279.4 mm)</source>
+        <translation>Letter (8,5 x 11 Zoll, 215,9 x 279,4 mm)</translation>
+    </message>
+    <message>
+        <source>Tabloid (279.4 x 431.8 mm)</source>
+        <translation>Tabloid (279,4 x 431,8 mm)</translation>
     </message>
 </context>
 <context>
@@ -979,7 +1359,7 @@
     <message>
         <location filename="../MainWindow.cpp" line="438"/>
         <source>About BASIC-256</source>
-        <translation type="unfinished">Über BASIC-256</translation>
+        <translation>Über BASIC-256</translation>
     </message>
     <message>
         <location filename="../MainWindow.cpp" line="110"/>
@@ -1061,7 +1441,7 @@
     <message>
         <location filename="../MainWindow.cpp" line="213"/>
         <source>Select &amp;All</source>
-        <translation>&amp;Alles auswählen</translation>
+        <translation>Alles a&amp;uswählen</translation>
     </message>
     <message>
         <location filename="../MainWindow.cpp" line="216"/>
@@ -1076,7 +1456,7 @@
     <message>
         <location filename="../MainWindow.cpp" line="222"/>
         <source>&amp;Beautify</source>
-        <translation>Quellcode &amp;formattieren</translation>
+        <translation>Quellcode &amp;formatieren</translation>
     </message>
     <message>
         <location filename="../MainWindow.cpp" line="224"/>
@@ -1091,7 +1471,7 @@
     <message>
         <location filename="../MainWindow.cpp" line="257"/>
         <source>&amp;Edit Window</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Editorfenster</translation>
     </message>
     <message>
         <location filename="../MainWindow.cpp" line="258"/>
@@ -1116,7 +1496,7 @@
     <message>
         <location filename="../MainWindow.cpp" line="290"/>
         <source>Graphics Window Grid &amp;Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>Gitter&amp;linien im Grafikfenster</translation>
     </message>
     <message>
         <location filename="../MainWindow.cpp" line="299"/>
@@ -1141,7 +1521,7 @@
     <message>
         <location filename="../MainWindow.cpp" line="433"/>
         <source> Portable</source>
-        <translation type="unfinished"></translation>
+        <translation> Portable</translation>
     </message>
     <message>
         <location filename="../MainWindow.cpp" line="439"/>
@@ -1212,7 +1592,7 @@
         <location filename="../MainWindow.cpp" line="326"/>
         <location filename="../MainWindow.cpp" line="327"/>
         <source>&amp;Run</source>
-        <translation>&amp;Ausführen</translation>
+        <translation>A&amp;usführen</translation>
     </message>
     <message>
         <location filename="../MainWindow.cpp" line="330"/>
@@ -1345,6 +1725,174 @@ Bitte die Drucker-Einstellungen überprüfen.</translation>
         <location filename="../Interpreter.cpp" line="4577"/>
         <source>WARNING on line </source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Window</source>
+        <translation>&amp;Fenster</translation>
+    </message>
+    <message>
+        <source>&amp;Open...</source>
+        <translation>&amp;Öffnen...</translation>
+    </message>
+    <message>
+        <source>Open &amp;Example...</source>
+        <translation>Beispie&amp;l öffnen...</translation>
+    </message>
+    <message>
+        <source>Open &amp;Recent</source>
+        <translation>&amp;Zuletzt geöffnet</translation>
+    </message>
+    <message>
+        <source>&amp;Clear list</source>
+        <translation>&amp;Liste leeren</translation>
+    </message>
+    <message>
+        <source>Save &amp;As...</source>
+        <translation>Speichern &amp;unter...</translation>
+    </message>
+    <message>
+        <source>Save All</source>
+        <translation>Alle speichern</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Close All</source>
+        <translation>Alle schließen</translation>
+    </message>
+    <message>
+        <source>&amp;Print...</source>
+        <translation>&amp;Drucken...</translation>
+    </message>
+    <message>
+        <source>&amp;Find...</source>
+        <translation>&amp;Suchen...</translation>
+    </message>
+    <message>
+        <source>Find &amp;Next</source>
+        <translation>Wei&amp;tersuchen</translation>
+    </message>
+    <message>
+        <source>&amp;Replace...</source>
+        <translation>Erset&amp;zen...</translation>
+    </message>
+    <message>
+        <source>Preferences...</source>
+        <translation>Ei&amp;nstellungen...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Graphics Window &amp;Zoom</source>
+        <translation>&amp;Zoom des Grafikfensters</translation>
+    </message>
+    <message>
+        <source>1:4 (quarter)</source>
+        <translation>1:4 (Viertel)</translation>
+    </message>
+    <message>
+        <source>1:2 (half)</source>
+        <translation>1:2 (Hälfte)</translation>
+    </message>
+    <message>
+        <source>1:1 (original)</source>
+        <translation>1:1 (Original)</translation>
+    </message>
+    <message>
+        <source>2:1 (double)</source>
+        <translation>2:1 (doppelt)</translation>
+    </message>
+    <message>
+        <source>3:1 (triple)</source>
+        <translation>3:1 (dreifach)</translation>
+    </message>
+    <message>
+        <source>4:1 (quadruple)</source>
+        <translation>4:1 (vierfach)</translation>
+    </message>
+    <message>
+        <source>&amp;Font...</source>
+        <translation>&amp;Schriftart...</translation>
+    </message>
+    <message>
+        <source>&amp;Theme</source>
+        <translation>&amp;Farbschema</translation>
+    </message>
+    <message>
+        <source>Follow &amp;System</source>
+        <translation>&amp;System folgen</translation>
+    </message>
+    <message>
+        <source>&amp;Light</source>
+        <translation>&amp;Hell</translation>
+    </message>
+    <message>
+        <source>&amp;Dark</source>
+        <translation>&amp;Dunkel</translation>
+    </message>
+    <message>
+        <source>Show &amp;Whitespace Characters</source>
+        <translation>Leerzeichen &amp;anzeigen</translation>
+    </message>
+    <message>
+        <source>W&amp;rap Long Lines</source>
+        <translation>Zeilen&amp;umbruch</translation>
+    </message>
+    <message>
+        <source>Run &amp;to</source>
+        <translation>Ausführen &amp;bis</translation>
+    </message>
+    <message>
+        <source>&amp;Clear all breakpoints</source>
+        <translation>&amp;Alle Haltepunkte entfernen</translation>
+    </message>
+    <message>
+        <source>&amp;Online help...</source>
+        <translation>&amp;Online-Hilfe...</translation>
+    </message>
+    <message>
+        <source>&amp;Check for update...</source>
+        <translation>Nach &amp;Updates suchen...</translation>
+    </message>
+    <message>
+        <source>&amp;About BASIC-256...</source>
+        <translation>Ü&amp;ber BASIC-256...</translation>
+    </message>
+    <message>
+        <source>version </source>
+        <translation>Version </translation>
+    </message>
+    <message>
+        <source> - built with QT </source>
+        <translation> - erstellt mit Qt </translation>
+    </message>
+    <message>
+        <source>Locale Name: </source>
+        <translation>Gebietsschema: </translation>
+    </message>
+    <message>
+        <source>Decimal Point: </source>
+        <translation>Dezimaltrennzeichen: </translation>
+    </message>
+    <message>
+        <source>Copyright &amp;copy; 2006-2026, The BASIC-256 Team</source>
+        <translation>Copyright &amp;copy; 2006-2026, das BASIC-256-Team</translation>
+    </message>
+    <message>
+        <source>Please visit our website at &lt;a href=&quot;https://basic256.org&quot;&gt;https://basic256.org&lt;/a&gt;. For documentation, please visit &lt;a href=&quot;https://doc.basic256.org&quot;&gt;https://doc.basic256.org&lt;/a&gt;</source>
+        <translation>Besuchen Sie unsere Website unter &lt;a href=&quot;https://basic256.org&quot;&gt;https://basic256.org&lt;/a&gt;. Die Dokumentation finden Sie unter &lt;a href=&quot;https://doc.basic256.org&quot;&gt;https://doc.basic256.org&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>Please see the CONTRIBUTORS file for a list of developers and translators for this project.</source>
+        <translation>Eine Liste der Entwickler und Übersetzer dieses Projekts finden Sie in der Datei CONTRIBUTORS.</translation>
+    </message>
+    <message>
+        <source>This program is free software under the GNU General Public License, either version 3 of the License, or (at your option) any later version. You should have received a copy of the license along with this program; if not, see &lt;a href=&quot;https://www.gnu.org/licenses/&quot;&gt;https://www.gnu.org/licenses/&lt;/a&gt;.</source>
+        <translation>Dieses Programm ist freie Software unter der GNU General Public License, entweder Version 3 der Lizenz oder (nach Ihrer Wahl) jeder späteren Version. Sie sollten zusammen mit diesem Programm eine Kopie der Lizenz erhalten haben; falls nicht, siehe &lt;a href=&quot;https://www.gnu.org/licenses/&quot;&gt;https://www.gnu.org/licenses/&lt;/a&gt;.</translation>
     </message>
 </context>
 <context>
@@ -1479,6 +2027,33 @@ Bitte die Drucker-Einstellungen überprüfen.</translation>
         <location filename="../VariableWin.cpp" line="111"/>
         <source>&lt;&gt;unassigned&gt;</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsBrowser</name>
+    <message>
+        <source>BASIC-256 Persistent settings</source>
+        <translation>BASIC-256 Dauerhafte Einstellungen</translation>
+    </message>
+    <message>
+        <source>Program/Key</source>
+        <translation>Programm/Schlüssel</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Wert</translation>
+    </message>
+    <message>
+        <source>Delete selected settings</source>
+        <translation>Ausgewählte Einstellungen löschen</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Abbrechen</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete selected persistent settings?</source>
+        <translation>Wollen Sie die ausgewählten dauerhaften Einstellungen wirklich löschen?</translation>
     </message>
 </context>
 </TS>

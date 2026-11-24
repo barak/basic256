@@ -778,6 +778,386 @@
         <source>Show runtime warning messages</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Advanced Preferences Password:</source>
+        <translation>Пароль расширенных настроек:</translation>
+    </message>
+    <message>
+        <source>Allow SYSTEM statement:</source>
+        <translation>Разрешить оператор SYSTEM:</translation>
+    </message>
+    <message>
+        <source>Do not allow</source>
+        <translation>Не разрешать</translation>
+    </message>
+    <message>
+        <source>Ask confirmation from user</source>
+        <translation>Спрашивать подтверждение у пользователя</translation>
+    </message>
+    <message>
+        <source>Allow</source>
+        <translation>Разрешать</translation>
+    </message>
+    <message>
+        <source>Allow files outside the program&apos;s folder:</source>
+        <translation>Разрешить файлы вне папки программы:</translation>
+    </message>
+    <message>
+        <source>NETLISTEN accepts connections from other machines</source>
+        <translation>NETLISTEN принимает подключения с других компьютеров</translation>
+    </message>
+    <message>
+        <source>Allow PORTIN/PORTOUT statements:</source>
+        <translation>Разрешить операторы PORTIN/PORTOUT:</translation>
+    </message>
+    <message>
+        <source>GETSETTING/SETSETTING access level:</source>
+        <translation>Уровень доступа GETSETTING/SETSETTING:</translation>
+    </message>
+    <message>
+        <source>Get / set only owned settings</source>
+        <translation>Чтение / запись только своих параметров</translation>
+    </message>
+    <message>
+        <source>Get any settings / set only owned settings</source>
+        <translation>Чтение любых параметров / запись только своих</translation>
+    </message>
+    <message>
+        <source>Full access (get/set) to settings</source>
+        <translation>Полный доступ (чтение/запись) к параметрам</translation>
+    </message>
+    <message>
+        <source>Allow programs to use persistent settings (SETSETTING statement)</source>
+        <translation>Разрешить программам сохранять параметры (оператор SETSETTING)</translation>
+    </message>
+    <message>
+        <source>Browse persistent settings</source>
+        <translation>Просмотр сохранённых параметров</translation>
+    </message>
+    <message>
+        <source>Clear all persistent settings</source>
+        <translation>Удалить все сохранённые параметры</translation>
+    </message>
+    <message>
+        <source>Max number of settings for each program:</source>
+        <translation>Максимум параметров на программу:</translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation>Без ограничений</translation>
+    </message>
+    <message>
+        <source>Startup</source>
+        <translation>Запуск</translation>
+    </message>
+    <message>
+        <source>Restore last windows position on start</source>
+        <translation>Восстанавливать положение окон при запуске</translation>
+    </message>
+    <message>
+        <source>Runtime handling of bad type conversions:</source>
+        <translation>Обработка ошибочных преобразований типов при выполнении:</translation>
+    </message>
+    <message>
+        <source>Ignore</source>
+        <translation>Игнорировать</translation>
+    </message>
+    <message>
+        <source>Warn</source>
+        <translation>Предупреждать</translation>
+    </message>
+    <message>
+        <source>Error</source>
+        <translation>Ошибка</translation>
+    </message>
+    <message>
+        <source>Runtime handling of unassigned variables:</source>
+        <translation>Обработка неприсвоенных переменных при выполнении:</translation>
+    </message>
+    <message>
+        <source>Warn when overwriting an existing file</source>
+        <translation>Предупреждать при перезаписи существующего файла</translation>
+    </message>
+    <message>
+        <source>Number of digits to print numbers:</source>
+        <translation>Количество цифр при выводе чисел:</translation>
+    </message>
+    <message>
+        <source>Use localized decimal point on floating point numbers</source>
+        <translation>Использовать местный десятичный разделитель</translation>
+    </message>
+    <message>
+        <source>Always show decimal point on floating point numbers</source>
+        <translation>Всегда показывать десятичный разделитель у дробных чисел</translation>
+    </message>
+    <message>
+        <source>Debugging Speed:</source>
+        <translation>Скорость отладки:</translation>
+    </message>
+    <message>
+        <source>Fast</source>
+        <translation>Быстро</translation>
+    </message>
+    <message>
+        <source>Slow</source>
+        <translation>Медленно</translation>
+    </message>
+    <message>
+        <source>Volume:</source>
+        <translation>Громкость:</translation>
+    </message>
+    <message>
+        <source>Sound sample rate:</source>
+        <translation>Частота дискретизации:</translation>
+    </message>
+    <message>
+        <source>Min. period to normalize louder sounds:</source>
+        <translation>Мин. период нормализации громких звуков:</translation>
+    </message>
+    <message>
+        <source>Period to restore volume after louder sound:</source>
+        <translation>Период восстановления громкости после громкого звука:</translation>
+    </message>
+    <message>
+        <source>Printer:</source>
+        <translation>Принтер:</translation>
+    </message>
+    <message>
+        <source>PDF File Output</source>
+        <translation>Вывод в PDF-файл</translation>
+    </message>
+    <message>
+        <source>Paper:</source>
+        <translation>Бумага:</translation>
+    </message>
+    <message>
+        <source>PDF File Name:</source>
+        <translation>Имя PDF-файла:</translation>
+    </message>
+    <message>
+        <source>Printer Resolution:</source>
+        <translation>Разрешение печати:</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Высокое</translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation>Экранное</translation>
+    </message>
+    <message>
+        <source>Orientation:</source>
+        <translation>Ориентация:</translation>
+    </message>
+    <message>
+        <source>Portrait</source>
+        <translation>Книжная</translation>
+    </message>
+    <message>
+        <source>Landscape</source>
+        <translation>Альбомная</translation>
+    </message>
+    <message>
+        <source>User</source>
+        <translation>Пользователь</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Звук</translation>
+    </message>
+    <message>
+        <source>Printing</source>
+        <translation>Печать</translation>
+    </message>
+    <message>
+        <source>Advanced</source>
+        <translation>Дополнительно</translation>
+    </message>
+    <message>
+        <source>File name required for PDF output.</source>
+        <translation>Для вывода в PDF нужно имя файла.</translation>
+    </message>
+    <message>
+        <source>digits</source>
+        <translation>цифр</translation>
+    </message>
+    <message>
+        <source>pause</source>
+        <translation>пауза</translation>
+    </message>
+    <message>
+        <source>ms</source>
+        <translation>мс</translation>
+    </message>
+    <message>
+        <source>Delete persistent settings</source>
+        <translation>Удалить сохранённые параметры</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete persistent settings for all programs?</source>
+        <translation>Удалить сохранённые параметры всех программ?</translation>
+    </message>
+    <message>
+        <source>50 keys</source>
+        <translation>50 ключей</translation>
+    </message>
+    <message>
+        <source>100 keys</source>
+        <translation>100 ключей</translation>
+    </message>
+    <message>
+        <source>200 keys</source>
+        <translation>200 ключей</translation>
+    </message>
+    <message>
+        <source>44100 Hz</source>
+        <translation>44100 Гц</translation>
+    </message>
+    <message>
+        <source>32000 Hz</source>
+        <translation>32000 Гц</translation>
+    </message>
+    <message>
+        <source>22050 Hz</source>
+        <translation>22050 Гц</translation>
+    </message>
+    <message>
+        <source>16000 Hz</source>
+        <translation>16000 Гц</translation>
+    </message>
+    <message>
+        <source>11025 Hz</source>
+        <translation>11025 Гц</translation>
+    </message>
+    <message>
+        <source>8000 Hz</source>
+        <translation>8000 Гц</translation>
+    </message>
+    <message>
+        <source>4400 Hz</source>
+        <translation>4400 Гц</translation>
+    </message>
+    <message>
+        <source>A0 (841 x 1189 mm)</source>
+        <translation>A0 (841 x 1189 мм)</translation>
+    </message>
+    <message>
+        <source>A1 (594 x 841 mm)</source>
+        <translation>A1 (594 x 841 мм)</translation>
+    </message>
+    <message>
+        <source>A2 (420 x 594 mm)</source>
+        <translation>A2 (420 x 594 мм)</translation>
+    </message>
+    <message>
+        <source>A3 (297 x 420 mm)</source>
+        <translation>A3 (297 x 420 мм)</translation>
+    </message>
+    <message>
+        <source>A4 (210 x 297 mm, 8.26 x 11.69 inches)</source>
+        <translation>A4 (210 x 297 мм, 8,26 x 11,69 дюйма)</translation>
+    </message>
+    <message>
+        <source>A5 (148 x 210 mm)</source>
+        <translation>A5 (148 x 210 мм)</translation>
+    </message>
+    <message>
+        <source>A6 (105 x 148 mm)</source>
+        <translation>A6 (105 x 148 мм)</translation>
+    </message>
+    <message>
+        <source>A7 (74 x 105 mm)</source>
+        <translation>A7 (74 x 105 мм)</translation>
+    </message>
+    <message>
+        <source>A8 (52 x 74 mm)</source>
+        <translation>A8 (52 x 74 мм)</translation>
+    </message>
+    <message>
+        <source>A9 (37 x 52 mm)</source>
+        <translation>A9 (37 x 52 мм)</translation>
+    </message>
+    <message>
+        <source>B0 (1000 x 1414 mm)</source>
+        <translation>B0 (1000 x 1414 мм)</translation>
+    </message>
+    <message>
+        <source>B1 (707 x 1000 mm)</source>
+        <translation>B1 (707 x 1000 мм)</translation>
+    </message>
+    <message>
+        <source>B2 (500 x 707 mm)</source>
+        <translation>B2 (500 x 707 мм)</translation>
+    </message>
+    <message>
+        <source>B3 (353 x 500 mm)</source>
+        <translation>B3 (353 x 500 мм)</translation>
+    </message>
+    <message>
+        <source>B4 (250 x 353 mm)</source>
+        <translation>B4 (250 x 353 мм)</translation>
+    </message>
+    <message>
+        <source>B5 (176 x 250 mm, 6.93 x 9.84 inches)</source>
+        <translation>B5 (176 x 250 мм, 6,93 x 9,84 дюйма)</translation>
+    </message>
+    <message>
+        <source>B6 (125 x 176 mm)</source>
+        <translation>B6 (125 x 176 мм)</translation>
+    </message>
+    <message>
+        <source>B7 (88 x 125 mm)</source>
+        <translation>B7 (88 x 125 мм)</translation>
+    </message>
+    <message>
+        <source>B8 (62 x 88 mm)</source>
+        <translation>B8 (62 x 88 мм)</translation>
+    </message>
+    <message>
+        <source>B9 (33 x 62 mm)</source>
+        <translation>B9 (33 x 62 мм)</translation>
+    </message>
+    <message>
+        <source>B10 (31 x 44 mm)</source>
+        <translation>B10 (31 x 44 мм)</translation>
+    </message>
+    <message>
+        <source>#5 Envelope (163 x 229 mm)</source>
+        <translation>Конверт #5 (163 x 229 мм)</translation>
+    </message>
+    <message>
+        <source>#10 Envelope (105 x 241 mm)</source>
+        <translation>Конверт #10 (105 x 241 мм)</translation>
+    </message>
+    <message>
+        <source>DLE (110 x 220 mm)</source>
+        <translation>DLE (110 x 220 мм)</translation>
+    </message>
+    <message>
+        <source>Executive (7.5 x 10 inches, 190.5 x 254 mm)</source>
+        <translation>Executive (7,5 x 10 дюйма, 190,5 x 254 мм)</translation>
+    </message>
+    <message>
+        <source>Folio (210 x 330 mm)</source>
+        <translation>Folio (210 x 330 мм)</translation>
+    </message>
+    <message>
+        <source>Ledger (431.8 x 279.4 mm)</source>
+        <translation>Ledger (431,8 x 279,4 мм)</translation>
+    </message>
+    <message>
+        <source>Legal (8.5 x 14 inches, 215.9 x 355.6 mm)</source>
+        <translation>Legal (8,5 x 14 дюйма, 215,9 x 355,6 мм)</translation>
+    </message>
+    <message>
+        <source>Letter (8.5 x 11 inches, 215.9 x 279.4 mm)</source>
+        <translation>Letter (8,5 x 11 дюйма, 215,9 x 279,4 мм)</translation>
+    </message>
+    <message>
+        <source>Tabloid (279.4 x 431.8 mm)</source>
+        <translation>Tabloid (279,4 x 431,8 мм)</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -977,7 +1357,7 @@ Please check your printer settings.</source>
     </message>
     <message>
         <source>&amp;Text Window</source>
-        <translation>&amp;Окно ввода-вывода текста</translation>
+        <translation>Окно ввода-вывода &amp;текста</translation>
     </message>
     <message>
         <source>&amp;Graphics Window</source>
@@ -993,7 +1373,7 @@ Please check your printer settings.</source>
     </message>
     <message>
         <source>&amp;Main</source>
-        <translation>&amp;Главная</translation>
+        <translation>Г&amp;лавная</translation>
     </message>
     <message>
         <source>&amp;Text Output</source>
@@ -1017,7 +1397,7 @@ Please check your printer settings.</source>
     </message>
     <message>
         <source>&amp;Stop</source>
-        <translation>Ст&amp;оп</translation>
+        <translation>&amp;Стоп</translation>
     </message>
     <message>
         <source>Save Compiled &amp;Byte Code</source>
@@ -1105,7 +1485,7 @@ Please check your printer settings.</source>
     </message>
     <message>
         <source>Graphics Window Grid &amp;Lines</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Сетка окна графики</translation>
     </message>
     <message>
         <source>&lt;h2&gt;BASIC-256</source>
@@ -1113,7 +1493,7 @@ Please check your printer settings.</source>
     </message>
     <message>
         <source> Portable</source>
-        <translation type="unfinished"></translation>
+        <translation> Portable</translation>
     </message>
     <message>
         <source>ERROR on line </source>
@@ -1154,6 +1534,174 @@ Please check your printer settings.</source>
     <message>
         <source>&lt;p&gt;&lt;i&gt;You should have received a copy of the GNU General Public License along with this program; if not, write to the Free Software Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.&lt;/i&gt;&lt;/p&gt;</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&amp;Window</source>
+        <translation>&amp;Окно</translation>
+    </message>
+    <message>
+        <source>&amp;Open...</source>
+        <translation>&amp;Открыть...</translation>
+    </message>
+    <message>
+        <source>Open &amp;Example...</source>
+        <translation>Открыть п&amp;ример...</translation>
+    </message>
+    <message>
+        <source>Open &amp;Recent</source>
+        <translation>Не&amp;давние файлы</translation>
+    </message>
+    <message>
+        <source>&amp;Clear list</source>
+        <translation>&amp;Очистить список</translation>
+    </message>
+    <message>
+        <source>Save &amp;As...</source>
+        <translation>Сохранить &amp;как...</translation>
+    </message>
+    <message>
+        <source>Save All</source>
+        <translation>Сохранить все</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Закрыть</translation>
+    </message>
+    <message>
+        <source>Close All</source>
+        <translation>Закрыть все</translation>
+    </message>
+    <message>
+        <source>&amp;Print...</source>
+        <translation>&amp;Печать...</translation>
+    </message>
+    <message>
+        <source>&amp;Find...</source>
+        <translation>&amp;Найти...</translation>
+    </message>
+    <message>
+        <source>Find &amp;Next</source>
+        <translation>Найти дал&amp;ее</translation>
+    </message>
+    <message>
+        <source>&amp;Replace...</source>
+        <translation>&amp;Заменить...</translation>
+    </message>
+    <message>
+        <source>Preferences...</source>
+        <translation>На&amp;стройки...</translation>
+    </message>
+    <message>
+        <source>Clear</source>
+        <translation>Очистить</translation>
+    </message>
+    <message>
+        <source>Graphics Window &amp;Zoom</source>
+        <translation>&amp;Масштаб окна графики</translation>
+    </message>
+    <message>
+        <source>1:4 (quarter)</source>
+        <translation>1:4 (четверть)</translation>
+    </message>
+    <message>
+        <source>1:2 (half)</source>
+        <translation>1:2 (половина)</translation>
+    </message>
+    <message>
+        <source>1:1 (original)</source>
+        <translation>1:1 (оригинал)</translation>
+    </message>
+    <message>
+        <source>2:1 (double)</source>
+        <translation>2:1 (двойной)</translation>
+    </message>
+    <message>
+        <source>3:1 (triple)</source>
+        <translation>3:1 (тройной)</translation>
+    </message>
+    <message>
+        <source>4:1 (quadruple)</source>
+        <translation>4:1 (четверной)</translation>
+    </message>
+    <message>
+        <source>&amp;Font...</source>
+        <translation>&amp;Шрифт...</translation>
+    </message>
+    <message>
+        <source>&amp;Theme</source>
+        <translation>Т&amp;ема</translation>
+    </message>
+    <message>
+        <source>Follow &amp;System</source>
+        <translation>Как в с&amp;истеме</translation>
+    </message>
+    <message>
+        <source>&amp;Light</source>
+        <translation>&amp;Светлая</translation>
+    </message>
+    <message>
+        <source>&amp;Dark</source>
+        <translation>&amp;Тёмная</translation>
+    </message>
+    <message>
+        <source>Show &amp;Whitespace Characters</source>
+        <translation>Показывать п&amp;робелы</translation>
+    </message>
+    <message>
+        <source>W&amp;rap Long Lines</source>
+        <translation>Перенос &amp;длинных строк</translation>
+    </message>
+    <message>
+        <source>Run &amp;to</source>
+        <translation>Выполнить &amp;до</translation>
+    </message>
+    <message>
+        <source>&amp;Clear all breakpoints</source>
+        <translation>&amp;Удалить все точки останова</translation>
+    </message>
+    <message>
+        <source>&amp;Online help...</source>
+        <translation>Онлайн-&amp;справка...</translation>
+    </message>
+    <message>
+        <source>&amp;Check for update...</source>
+        <translation>Проверить &amp;обновления...</translation>
+    </message>
+    <message>
+        <source>&amp;About BASIC-256...</source>
+        <translation>О &amp;программе BASIC-256...</translation>
+    </message>
+    <message>
+        <source>version </source>
+        <translation>версия </translation>
+    </message>
+    <message>
+        <source> - built with QT </source>
+        <translation> - собрано с Qt </translation>
+    </message>
+    <message>
+        <source>Locale Name: </source>
+        <translation>Локаль: </translation>
+    </message>
+    <message>
+        <source>Decimal Point: </source>
+        <translation>Десятичный разделитель: </translation>
+    </message>
+    <message>
+        <source>Copyright &amp;copy; 2006-2026, The BASIC-256 Team</source>
+        <translation>Copyright &amp;copy; 2006-2026, команда BASIC-256</translation>
+    </message>
+    <message>
+        <source>Please visit our website at &lt;a href=&quot;https://basic256.org&quot;&gt;https://basic256.org&lt;/a&gt;. For documentation, please visit &lt;a href=&quot;https://doc.basic256.org&quot;&gt;https://doc.basic256.org&lt;/a&gt;</source>
+        <translation>Посетите наш сайт &lt;a href=&quot;https://basic256.org&quot;&gt;https://basic256.org&lt;/a&gt;. Документация доступна на &lt;a href=&quot;https://doc.basic256.org&quot;&gt;https://doc.basic256.org&lt;/a&gt;</translation>
+    </message>
+    <message>
+        <source>Please see the CONTRIBUTORS file for a list of developers and translators for this project.</source>
+        <translation>Список разработчиков и переводчиков проекта находится в файле CONTRIBUTORS.</translation>
+    </message>
+    <message>
+        <source>This program is free software under the GNU General Public License, either version 3 of the License, or (at your option) any later version. You should have received a copy of the license along with this program; if not, see &lt;a href=&quot;https://www.gnu.org/licenses/&quot;&gt;https://www.gnu.org/licenses/&lt;/a&gt;.</source>
+        <translation>Эта программа является свободным программным обеспечением и распространяется на условиях GNU General Public License версии 3 либо (по вашему выбору) любой более поздней версии. Вместе с этой программой вы должны были получить копию лицензии; если это не так, см. &lt;a href=&quot;https://www.gnu.org/licenses/&quot;&gt;https://www.gnu.org/licenses/&lt;/a&gt;.</translation>
     </message>
 </context>
 <context>
@@ -1279,6 +1827,33 @@ Please check your printer settings.</source>
     <message>
         <source>&lt;&gt;unassigned&gt;</source>
         <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SettingsBrowser</name>
+    <message>
+        <source>BASIC-256 Persistent settings</source>
+        <translation>Сохранённые параметры BASIC-256</translation>
+    </message>
+    <message>
+        <source>Program/Key</source>
+        <translation>Программа/Ключ</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Значение</translation>
+    </message>
+    <message>
+        <source>Delete selected settings</source>
+        <translation>Удалить выбранные параметры</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <source>Do you really want to delete selected persistent settings?</source>
+        <translation>Удалить выбранные сохранённые параметры?</translation>
     </message>
 </context>
 </TS>
