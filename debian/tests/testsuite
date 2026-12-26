@@ -1,0 +1,14 @@
+#!/bin/sh
+# Run upstream's headless test suites against the installed interpreter.
+set -eu
+
+# hide any Vulkan drivers, whose messages the scripts take for failures
+export VK_DRIVER_FILES=/nonexistent
+exec 2>&1
+
+# the test suite writes into its own directory
+cp -a .github TestSuite Examples resources "$AUTOPKGTEST_TMP"
+cd "$AUTOPKGTEST_TMP"
+for s in testsuite projects examples; do
+    bash .github/scripts/run_$s.sh /usr/bin/basic256
+done

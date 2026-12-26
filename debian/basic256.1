@@ -1,25 +1,79 @@
-.TH "BASIC256" "1" "August 13, 2010" "Ryan Kavanagh" ""
+.TH "BASIC256" "1" "December 26, 2026" "" ""
 .SH "NAME"
-BASIC256 \- Educational BASIC programming environment for children
+basic256 \- educational BASIC programming environment
 .SH "SYNOPSIS"
 .B basic256
-.br
+.RI [ options ]
+.RI [ file ]
 .SH "DESCRIPTION"
-basic256 is an easy to use version of BASIC designed to teach young children
-the basics of computer programming.
+.B basic256
+is an easy to use version of BASIC designed to teach the basics of
+computer programming.
+It has traditional control structures like gosub, for/next and goto,
+and built-in graphics and text output windows.
 .PP
-Features include:
- \- traditional control structures like gosub, for/next and goto
- \- built-in graphics and text mode
- \- set of detailed, easy-to-follow tutorials
- \- ... and more
-.SH "WEBPAGE"
-The basic256 website and tutorials can be found at http://www.basic256.org/
+.I file
+is a BASIC program
+.RI ( name .kbs),
+or a project: either its folder or the
+.I project.json
+file in it.
+.SH "OPTIONS"
+.TP
+.BR \-r ", " \-\-run
+Run the file in the IDE.
+.TP
+.BR \-a ", " \-\-app ", " \-\-application
+Run the file as an application, with no Edit window.
+.TP
+.BR \-g ", " \-\-graph
+Run the file showing only the Graphics Output window.
+.TP
+.BR \-t ", " \-\-text
+Run the file showing only the Text Output window.
+.TP
+.BR \-s ", " \-\-silent
+Run the file with no GUI at all.
+PRINT output goes to standard output, errors go to standard error, and the
+exit status reflects success or failure.
+Requires a
+.IR file ,
+and cannot be combined with
+.BR \-r ", " \-a ", " \-g " or " \-t .
+.TP
+.BR \-f ", " \-\-full
+With
+.BR \-r ", " \-a ", " \-g " or " \-t ,
+resize the window to the full available screen.
+.TP
+.BR \-l ", " \-\-lang ", " \-\-language " " \fIlanguage\fR
+Set the language of the user interface, for example
+.BR de .
+.TP
+.BR \-h ", " \-\-help
+Show the command line options.
+.TP
+.B \-\-help\-all
+Show the command line options, including generic Qt options.
+.TP
+.BR \-v ", " \-\-version
+Show the version.
+.SH "FILES"
+.TP
+.I /usr/share/basic256/Modules
+Modules that any program can include by name, for example
+.BR "include \(dqmath.kbs\(dq" .
+.TP
+.I /usr/share/doc/basic256/examples
+Example programs.
+.SH "SEE ALSO"
+The website is at
+.IR https://www.basic256.org/ ,
+and the documentation at
+.IR https://doc.basic256.org/ .
 .SH "AUTHOR"
-basic256 was written by Ian Larson <drblast@users.sourceforge.net>, Tony Dann
-<supertony007@googlemail.com>, Ferry Hendrikx <ferry.hendrikx@gmail.com> and Jim
-M. Reneau <renejm@users.sourceforge.net>.
-
+basic256 was written by Ian Larsen, Tony Dann, Ferry Hendrikx, Jim Reneau,
+Sergey Irupin and Michel Vilain.
 .PP
-This manual page was written by Ryan Kavanagh <ryanakca@kubuntu.org>, for the
-Debian and Ubuntu projects (but may be used by others).
+This manual page was written by Ryan Kavanagh for the Debian and Ubuntu
+projects (but may be used by others).

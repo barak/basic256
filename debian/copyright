@@ -1,16 +1,18 @@
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: BASIC-256
-Source: https://sourceforge.net/projects/kidbasic/
-Files-Excluded: BASIC256Portable/BASIC256Portable.exe
+Source: https://github.com/uglymike17/basic256
 
 Files: *
-Copyright: 2006-2014 The BASIC-256 Team,
+Copyright: 2006-2026 The BASIC-256 Team,
            Ian Larsen <drblast@users.sourceforge.net>,
            Tony Dann <supertony007@googlemail.com>,
            Ferry Hendrikx <ferry.hendrikx@gmail.com>,
            Jim Reneau <renejm@users.sourceforge.net>,
-           Sergey Irupin <lamp@altlinux.org>
-License: GPL-2.0+
+           Sergey Irupin <lamp@altlinux.org>,
+           Florin Oprea <florinoprea.contact@gmail.com>,
+           Michel Vilain <uglymike17@gmail.com>
+License: GPL-3+
+Comment: Upstream relicensed from GPL-2+ to GPL-3+, see README.md.
 
 Files: src/gui/LineNumberArea.*
 Copyright: 2011 Nokia Corporation and/or its subsidiary(-ies)
@@ -19,6 +21,39 @@ License: BSD-3-clause
 Files: src/core/md5.*
 Copyright: 1991-1992 RSA Data Security, Inc.
 License: RSA-data-security
+
+Files: src/core/opensimplex.*
+Copyright: Kurt Spencer (KdotJPG)
+License: CC0-1.0
+Comment: Ported from OpenSimplex2, https://github.com/KdotJPG/OpenSimplex2
+
+Files: third_party/msf_gif/*
+Copyright: 2025 Miles Fogle
+License: Expat or Unlicense
+
+Files: Examples/Original_Examples/dice/shakedice.mp3
+       Examples/Original_Examples/sprites/beep.mp3
+       Examples/Original_Examples/sprites/click.mp3
+       Examples/Original_Examples/sprites/toggle.mp3
+Copyright: Mike Koenig
+License: CC-BY-3.0
+Comment: Downloaded from http://soundbible.com/, see the accompanying
+ README files.
+
+Files: Examples/Original_Examples/sound/bounce.mp3
+Copyright: none
+License: public-domain
+ The accompanying README file says: "Recorded by Bugs Bunny.
+ License: None - Public Domain".  Downloaded from
+ http://soundbible.com/1650-Bouncy-Bounce.html
+
+Files: wasm-deploy/index.html
+Copyright: 2024 The Qt Company Ltd.
+License: GPL-3
+
+Files: wasm-deploy/coi-serviceworker.min.js
+Copyright: Guido Zuidhof and contributors
+License: Expat
 
 Files: LEX/*
 Copyright: 2006, Ian Paul Larsen.
@@ -31,7 +66,7 @@ License: GPL-3+
 Files: debian/*
 Copyright: 2008-2012 Ryan Kavanagh <rak@debian.org>
            2016 Graham Inggs <ginggs@debian.org>
-           2020-2023 Barak A. Pearlmutter <bap@debian.org>
+           2020-2026 Barak A. Pearlmutter <bap@debian.org>
 License: GPL-2.0+
 
 License: GPL-2.0+
@@ -110,3 +145,60 @@ License: RSA-data-security
  .
  These notices must be retained in any copies of any part of this
  documentation and/or software.
+
+License: GPL-3
+ This program is free software: you can redistribute it and/or modify
+ it under the terms of version 3 of the GNU General Public License as
+ published by the Free Software Foundation.
+ .
+ On Debian systems, the complete text of the GNU General
+ Public License version 3 can be found in "/usr/share/common-licenses/GPL-3".
+
+License: CC0-1.0
+ On Debian systems, the complete text of the CC0 1.0 Universal license
+ can be found in "/usr/share/common-licenses/CC0-1.0".
+
+License: CC-BY-3.0
+ On Debian systems, the complete text of the Creative Commons
+ Attribution 3.0 license can be found in
+ "/usr/share/common-licenses/CC-BY-3.0".
+
+License: Expat
+ Permission is hereby granted, free of charge, to any person obtaining a copy of
+ this software and associated documentation files (the "Software"), to deal in
+ the Software without restriction, including without limitation the rights to
+ use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+ of the Software, and to permit persons to whom the Software is furnished to do
+ so, subject to the following conditions:
+ .
+ The above copyright notice and this permission notice shall be included in all
+ copies or substantial portions of the Software.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ SOFTWARE.
+
+License: Unlicense
+ This is free and unencumbered software released into the public domain.
+ .
+ Anyone is free to copy, modify, publish, use, compile, sell, or distribute this
+ software, either in source code form or as a compiled binary, for any purpose,
+ commercial or non-commercial, and by any means.
+ .
+ In jurisdictions that recognize copyright laws, the author or authors of this
+ software dedicate any and all copyright interest in the software to the public
+ domain. We make this dedication for the benefit of the public at large and to
+ the detriment of our heirs and successors. We intend this dedication to be an
+ overt act of relinquishment in perpetuity of all present and future rights to
+ this software under copyright law.
+ .
+ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+ ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

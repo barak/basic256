@@ -1,0 +1,22 @@
+#!/bin/sh
+# Check that the installed interpreter finds each bundled module by name.
+set -eu
+
+export QT_QPA_PLATFORM=offscreen
+# the multimedia libraries can complain on stderr when there is no audio
+exec 2>&1
+
+cd "$AUTOPKGTEST_TMP"
+for m in /usr/share/basic256/Modules/*.kbs; do
+    name=$(basename "$m")
+    printf 'include "%s"\nprint "found %s"\n' "$name" "$name" > t.kbs
+    basic256 -s t.kbs | tee out
+    grep -qF "found $name" out
+done
+
+# and from a project, which has its own search
+mkdir project
+echo '{"format": "basic256-project", "formatVersion": 1, "main": "main.kbs"}' > project/project.json
+printf 'include "math.kbs"\nprint "found from project"\n' > project/main.kbs
+basic256 -s project | tee out
+grep -qF "found from project" out

@@ -1,0 +1,5 @@
+Tests: modules
+Depends: @
+
+Tests: testsuite
+Depends: @, libqt6sql6-sqlite

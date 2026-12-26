@@ -1,3 +1,22 @@
+basic256 (2.4.0-1) unstable; urgency=medium
+
+  * New upstream release
+  * Install the bundled modules (math.kbs, toolkit.kbs, turtle.kbs) in
+    /usr/share/basic256/Modules, and patch the include search to look
+    there, so programs that include them work
+  * Install upstream's guide to projects
+  * Run upstream's unit tests and headless test suites at build time
+  * Add autopkgtests, for the bundled modules and upstream's test suites
+  * Recommend libqt6sql6-sqlite, used by the database statements
+  * debian/copyright: upstream is now GPL-3+; add msf_gif, opensimplex,
+    example sounds, and wasm-deploy files; update Source; drop obsolete
+    Files-Excluded
+  * Update manual page, documenting command line options
+  * Update README.source for upstream's move from SourceForge to GitHub
+  * Update upstream metadata: add Changelog and Documentation, drop Archive
+
+ -- Barak A. Pearlmutter <bap@debian.org>  Sat, 26 Dec 2026 13:29:12 +0000
+
 basic256 (2.3.2-1) unstable; urgency=medium
 
   * new upstream version

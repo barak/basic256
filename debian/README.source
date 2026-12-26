@@ -1,25 +1,16 @@
 This system is sometimes referred to as kbasic or kidbasic instead of basic256.
 
-Upstream development uses svn. This can be checked out directly with
+Upstream development is on GitHub, with releases tagged vX.Y.Z.
 
-   svn checkout https://svn.code.sf.net/p/kidbasic/code/trunk basic256-svn
+   https://github.com/uglymike17/basic256
 
-or using git with
+The Debian branch merges those tags directly:
 
-   git svn clone https://svn.code.sf.net/p/kidbasic/code basic256-svn --stdlayout
+   git remote add up https://github.com/uglymike17/basic256
+   git fetch --tags up
+   git merge vX.Y.Z
 
-or yanked into an existing git repository
+Upstream development was formerly on SourceForge, using svn.
 
-   git config --local svn-remote.svn.url 'https://svn.code.sf.net/p/kidbasic/code'
-   git config --local svn-remote.svn.fetch 'trunk:refs/remotes/sf/trunk'
-   git config --local svn-remote.svn.branches 'branches/*:refs/remotes/sf/*'
-   git config --local svn-remote.svn.tags 'tags/*:refs/remotes/sf/tags/*'
-
-   git svn fetch
-
-These are the upstream discussion forums; the first of these seems abandoned.
-
-   https://sourceforge.net/p/kidbasic/mailman/kidbasic-devel/
-   https://sourceforge.net/p/kidbasic/discussion/
-
- -- Barak A. Pearlmutter <bap@debian.org>, Thu, 29 Oct 2020 10:19:51 +0000
+   https://sourceforge.net/projects/kidbasic/
+   https://svn.code.sf.net/p/kidbasic/code

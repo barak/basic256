@@ -8,6 +8,19 @@ BUILDDIR = obj-$(DEB_HOST_GNU_TYPE)
 %:
 	dh $@ --with=single-binary
 
+override_dh_auto_configure:
+	dh_auto_configure -- -DBASIC256_BUILD_TESTS=$(if $(filter nocheck,$(DEB_BUILD_OPTIONS)),OFF,ON)
+
+# Run upstream's C++ unit tests, then the headless test suites that
+# upstream's CI runs. These need no display. Hide any Vulkan drivers, as
+# the scripts take driver messages on stderr for failures.
+override_dh_auto_test: export QT_QPA_PLATFORM = offscreen
+override_dh_auto_test: export VK_DRIVER_FILES = /nonexistent
+override_dh_auto_test:
+	dh_auto_test
+	bash .github/scripts/run_testsuite.sh $(BUILDDIR)/basic256
+	bash .github/scripts/run_projects.sh $(BUILDDIR)/basic256
+
 # We need to deal with installing icons CMakeLists.txt doesn't, and
 # build-time-generated *.qm files (as opposed to the prebuilt ones)
 execute_after_dh_install:

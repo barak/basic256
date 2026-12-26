@@ -5,6 +5,7 @@ Build-Depends: debhelper-compat (= 14),
  bison,
  cmake,
  flex,
+ libqt6sql6-sqlite <!nocheck>,
  qt6-base-dev,
  qt6-l10n-tools,
  qt6-multimedia-dev,
@@ -19,7 +20,8 @@ Vcs-Git: https://salsa.debian.org/debian/basic256.git
 
 Package: basic256
 Architecture: any
-Recommends: qt6-speech-speechd-plugin
+Recommends: libqt6sql6-sqlite,
+ qt6-speech-speechd-plugin,
 Description: BASIC programming environment for students and hobbyists
  BASIC256 is an easy to use version of the classic BASIC programming
  language, designed to make learning programming fun through graphics,
