@@ -25,7 +25,9 @@ BASIC256 is a free, open-source BASIC programming environment for beginners and 
 - Simple BASIC syntax
 - Immediate graphics and sound
 - Cross-platform desktop and Web versions
+- Free 600+ page ebook on Homepage - start as beginner and end as expert 
 - Many example programs to learn from and experiment with
+- Multilingual IDE and Documentation site
 - Free and open source under GPLv3+
 
 ## Try it in your browser
@@ -89,10 +91,77 @@ The browser runs inside a sandbox, so some desktop features are unavailable:
 - Programs in the editor persist across refreshes.
 - `SOUND`, `SAY` and related features use browser audio/speech support and could be unavailable.
 - TCP networking, `SYSTEM`, serial ports, database/SQL and printer commands are unavailable.
+- Projects are desktop-only: the browser cannot open a folder from your disk, so it has no project menu items and no Project window. `INCLUDE` of the bundled modules still works.
 - Large fractals and simulations generally run slower than on the desktop.
 - Media such as `SOUNDLOAD` and `IMGLOAD` can be loaded from paths relative to the Web page, subject to normal browser CORS rules.
 
 ## What's new
+
+### BASIC256 2.4
+
+#### 🧱 Records
+- **`TYPE` … `END TYPE`:** Declares a record type and its fields; a field ending in `$` starts as `""`, any other as 0. `DIM p AS Particle` makes a record, `DIM swarm[100] AS Particle` an array of records, `REDIM` enlarges it with fresh records, and `Particle()` gives a new record in an expression.
+- **Fields:** Read and written with a dot and every assignment operator — `p.x = 10`, `swarm[i].vy += 0.1`, `swarm[i].age++`, `m["hero"].x`. Records can hold records, and `w.player.x = 1` changes the field inside, however deep.
+- **Whole Records:** Assigning a record copies it, and so does passing it to a function or subroutine unless the parameter is `ref()`. `PRINT` and `STRING()` show it as `Particle{x=10, y=0, name$="dot"}`, `TYPEOF` gives the new `TYPE_RECORD`, and `=` and `<>` compare two records field by field.
+- **Checked Early:** An undeclared field, an unknown type after `AS` or a malformed `TYPE` stops the program from compiling; a missing field or a dot after something that is not a record at run time is an error `TRY`/`CATCH` can catch. `type` stays free as a variable name.
+- **Example & Benchmark:** `Examples/Records/particles_records.kbs` keeps a particle fountain in an array of records, and `TestSuite/Benchmark` times the same update on parallel arrays and on records.
+
+#### 🔀 ELSEIF
+- **`ELSEIF condition THEN`:** Any number of `ELSEIF` branches can come between a block `IF … THEN` and its `ELSE`. Only the first branch whose condition is true runs, and a condition is only evaluated when every one above it was false. `ELSEIF` is one word: `ELSE` followed by `IF` on the same line is still an `ELSE`.
+- **Checked Early:** `ELSEIF` without an `IF`, after the `ELSE` of its `IF`, or inside a one-line `IF … THEN` stops the program from compiling.
+
+#### 📁 Projects
+- **A Folder Is a Project:** A folder with a `project.json` in it holds a main program and the modules, pictures, sounds and data files it needs. Open it with *File/Open Project…*, *File/Recent Projects*, by dropping the folder on the window, or from the command line (`basic256 MyGame`, `basic256 -s MyGame/project.json`). Run always runs the main program, whichever file is in front; *Run/Run Current File* (Ctrl+Shift+F5) tries a module on its own.
+- **Paths From the Project:** In a project `INCLUDE`, `IMGLOAD`, `SOUNDLOAD`, `OPEN` and the rest start at the project folder, from any of its files and wherever BASIC256 was started, and the program may use every file in the folder without being asked. `INCLUDE` looks in the project's `Modules` folder before the bundled modules and reads a file only once, and a name that differs from the file only in case gives a warning on Windows and macOS, as it would fail on Linux and in the browser.
+- **New Project:** *File/New Project…* starts from a template — Empty, Multi-module, or Game with assets (a ball moved with the arrow keys, with its picture and sound in `Assets`) — in a *BASIC-256 Projects* folder in Documents by default.
+- **Working as a Whole:** *Save Project* saves every changed file of the project, *Close Project* asks once about unsaved changes, and Run and Debug save the project first (a preference). A project reopens with the tabs it had; the main program's tab has a home icon, and a tab's tooltip says where its file is in the project.
+- **Project Window:** *View/Project Window* (Ctrl+Shift+P) shows the project folder as a tree above Variable Watch, with the main program in bold and unsaved files marked. Double-click opens a program, previews a picture or plays a sound; the right-click menu makes modules and folders, adds existing files, renames (F2) and deletes to the trash; drag and drop copies files in, moves them between folders, or writes a file's path into the editor.
+- **Guide:** `PROJECTS-USER.md` walks students through making and organising a project.
+
+#### 🎞️ Animated GIFs
+- **Animated Sprites:** `SPRITELOAD` reads every frame of an animated GIF, and `SPRITEPLAY n` plays it — a number of times or for ever, forward, ping-pong or in reverse — at the speed the file sets, even during `PAUSE`. `SPRITESTOP`, `SPRITEFRAME` and `SPRITESPEED` control it, and `SPRITEFRAME()`, `SPRITEFRAMES()` and `SPRITEPLAYING()` report on it. `SPRITECOLLIDE` uses the frame showing.
+- **Recording GIFs:** `GIFBEGIN "file.gif"` starts recording the graphics window, each `GIFFRAME` adds what it shows as a frame, and `GIFEND` writes the file; the frame delay and loop count can be set for the whole file or per frame, and `GIFRECORDING()` says whether a recording is open. A recording left open when the program ends or stops is still written, and in the browser the finished GIF is offered as a download.
+- **Still GIFs:** `IMGSAVE "picture.gif"` or `IMGSAVE file, IMAGETYPE_GIF` saves the graphics window as a GIF.
+- **New Errors:** 146 for a picture format the installation cannot read, and 151–159 for GIF recording mistakes, all catchable with `TRY`/`CATCH`. GIFs are written with [msf_gif](https://github.com/notnullnotvoid/msf_gif) by Miles Fogle.
+- **Examples:** `TestSuite/gif` has test GIFs and demonstration programs for playing and for recording.
+
+#### 🔤 New Reserved Words
+- **No Longer Variable Names:** `elseif`, `as`, `type_record`, `endtype` (END TYPE written as one word), `gifbegin`, `gifframe`, `gifend`, `gifrecording`, `imagetype_gif`, `spriteplay`, `spritestop`, `spriteframe`, `spriteframes`, `spriteplaying` and `spritespeed` are now keywords. A program from an older version that uses one of them as a variable name stops with a compile error until the variable is renamed. `type` on its own is still free.
+
+#### ⚡ Faster Calls
+- **Functions & Subroutines:** Calling your own functions and subroutines is faster, up to four times as fast in a long program: a call no longer costs more the more names the program uses, and the memory for its variables is recycled.
+- **Call Benchmark:** `TestSuite/Benchmark/callbench.kbs` times only function and subroutine calls and prints a checksum after each, so two builds can be compared for speed and for giving the same answers.
+
+#### ✍️ Editor Help
+- **Completion List:** While you type, a list offers the words that fit where the cursor is — statements and templates at the start of a statement, functions, constants and your variables inside one, labels after `GOTO`/`GOSUB`, subroutines after `CALL`, a record's fields after a dot and record types after `AS`. It opens after two letters or with Ctrl+Space; templates write a whole `IF` (with or without `ELSEIF`), `FOR`, `WHILE`, `DO`, `FUNCTION`, `SUBROUTINE`, `BEGIN CASE`, `TRY` or `TYPE` block.
+- **Hints:** Typing a call shows how the statement or function is written, with the value being typed in bold (Ctrl+Shift+Space at any time); your own functions and subroutines are described by the comment above them. Resting the mouse on a word says what it is. Descriptions are in the IDE's language where the help pages are translated.
+- **Live Checking:** Errors are underlined in red and warnings in orange while you type — every compile error a Run would report, plus a `GOTO`, `GOSUB` or `CALL` to nothing, an unknown function, a module function whose module is not included, and the wrong number of values for your own functions and subroutines.
+- **Colouring & F1:** Keywords are coloured from the same list F1 uses, so a variable such as `mid$` is no longer coloured as `MID`, and module functions are shown in italics. F1 finds the right page however a keyword is written (`colour`, `end case`, `input integer`, `error_divzero`, module functions). Three switches under *Preferences/User/Editor* turn completion, hints and checking off.
+- **Beautify:** *Edit/Beautify* puts `ELSEIF` level with its `IF`, `ELSE` and `END IF`, and indents the fields between `TYPE` and `END TYPE`.
+- **Variable Watch:** Shows a record as `R` with its type's name and a row for each field.
+
+#### ⚙️ Fixes
+- **`REDIM`:** Enlarging an array that holds maps no longer crashes BASIC256.
+
+#### 📦 Platform
+- **Linux x86_64:** The AppImage and tar.gz no longer carry a second, older copy of FFmpeg beside Qt's own, which makes them much smaller.
+- **Qt 6.12.1:** Every build — Windows, Linux, Raspberry Pi, macOS (Apple Silicon and Intel) and the browser version — is made with Qt 6.12.1. The Intel Mac app still needs macOS 15 (Sequoia).
+
+### BASIC256 2.3.3
+
+#### 🐞 Debugger
+- **Pause (F6):** *Run/Pause* stops a running program at its next line, so it can be looked at and then stepped, run on or stopped like a Debug run. The Variable Watch window fills in with every variable as the program pauses.
+- **Step Over (F10) & Step Out (Shift+F11):** Step Over runs the current line, including any `GOSUB`, subroutine or function it calls, and stops at the next line. Step Out runs on until the current `GOSUB`, subroutine or function returns and stops back on the line that called it. Both still stop at a breakpoint on the way.
+- **Stop on Error:** A Debug run that hits an error stops on the line with the error instead of ending, so the variables can still be inspected. A normal Run, and errors caught with `TRY`/`CATCH` or `ONERROR`, are unchanged.
+- **Faster Run to:** With the debug speed in Preferences at *Fast*, *Run to* reaches the breakpoint at full speed. When the debugger stops, an Edit window hidden with `EDITVISIBLE 0` is shown again with the current line in view.
+- **Variable Watch:** Shows the first 1000 elements of an array or map and the first 1000 characters of a string, so a huge value no longer holds up a Debug run. Map elements appear as they are assigned.
+
+#### 🌐 Help
+- **F1 in Your Language:** F1 opens the help page for the word under the cursor in the IDE's language — Dutch, French, German, Hindi, Italian, Portuguese, Russian or Spanish — now that [doc.basic256.org](https://doc.basic256.org) has every keyword page in each of them.
+
+#### ⚙️ Fixes
+- **Compiler:** Running a program many times in one IDE session no longer leads to false compile errors such as "CONTINUE DO without matching DO" (each `FOR`…`NEXT` used to leave an entry behind on the parser's stack).
+- **BasicPaint:** The circle sizing outline no longer leaves traces on the canvas.
 
 ### BASIC256 2.3.2
 
@@ -243,8 +312,8 @@ Get the latest builds from the **[Releases](https://github.com/uglymike17/basic2
 | Platform | Status | Notes |
 |---|:---:|---|
 | Windows | ✅ | ZIP and installer builds available. SmartScreen will initially block the installer as it comes from an unknown source — "More info" → "Run anyway" fixes this. |
-| Linux x86 | ✅ | Tarball, AppImage and `.deb` packages. BASIC256 2.1.1 is in Debian 14 "Forky" main and in Debian Unstable "sid" main. |
-| Raspberry Pi | ✅ | Tarball and AppImage builds. BASIC256 2.1.1 is in Raspbian Testing main. |
+| Linux x86 | ✅ | Tarball and AppImage builds. A much smaller `.deb` comes from Debian itself: BASIC256 2.3.2 is in Debian 14 "Forky" (testing) main and in Debian Unstable "sid" main. |
+| Raspberry Pi | ✅ | Tarball and AppImage builds. BASIC256 2.3.2 is in Raspbian Testing main. |
 | macOS Apple Silicon | ⚠️ | Requires macOS 15 (Sequoia) or newer. |
 | macOS Intel | ⚠️ | Requires macOS 15 (Sequoia) or newer. Separate x86_64 build. |
 | WebAssembly | 🧪 | Usable, with the browser limitations described above. |

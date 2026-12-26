@@ -53,6 +53,7 @@
 # 20200423  j.m.reneau      added map suite
 # 20260927  m.vilain        added system suite (clipboard, toolbars, dialogs, ports);
 #                           the completeness check now reports no untested keyword
+# 20261208  m.vilain        added record suite (TYPE ... END TYPE)
 
 include "testsuite_common_include.kbs"
 
@@ -335,6 +336,12 @@ call section("Sprites")
 ###################################################
 include "testsuite_sprite_include.kbs"
 
+section_gif:
+###################################################
+call section("GIF Pictures and Animated Sprites")
+###################################################
+include "testsuite_gif_include.kbs"
+
 section_dir:
 ###################################################
 call section("Directory and File-System Checks")
@@ -382,6 +389,11 @@ map_base:
 call section("Map")
 ###################################################
 include "testsuite_map_include.kbs"
+
+###################################################
+call section("Records: TYPE ... END TYPE")
+###################################################
+include "testsuite_record_include.kbs"
 
 section_mat:
 ###################################################

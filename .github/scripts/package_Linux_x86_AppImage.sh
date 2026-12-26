@@ -143,12 +143,17 @@ cplib "libgstpbutils-1.0.so.*"
 
 # ── GStreamer plugins → usr/lib/gstreamer-1.0 ─────────────────────────────────
 echo "==> Copying GStreamer plugins"
+# Not libgstlibav: it links the system's FFmpeg 4.4 (libavcodec.so.58), and
+# linuxdeploy then bundles that FFmpeg with every codec, filter and ICU 70
+# library it depends on -- about 150 MB, doubling the AppImage. Qt Multimedia
+# already plays through its own FFmpeg (libffmpegmediaplugin.so), and the
+# Raspberry Pi AppImage has never carried libgstlibav.
 for p in libgstautodetect  libgstaudioconvert  libgstaudioresample \
           libgstplayback   libgstalsa          libgstpulseaudio    \
           libgstpipewire   libgstvolume        libgstcoreelements  \
           libgstwavparse   libgstaudioparsers  libgstmpegaudioparse \
-          libgstmpg123     libgstlibav         libgstogg           \
-          libgstvorbis     libgstisomp4; do
+          libgstmpg123     libgstogg           libgstvorbis        \
+          libgstisomp4; do
     cp "${GSTPLUG}/${p}.so" "${APPDIR}/usr/lib/gstreamer-1.0/" 2>/dev/null || true
 done
 
@@ -245,6 +250,12 @@ if [ ! -f squashfs-root/usr/bin/Modules/math.kbs ]; then
     exit 1
 fi
 echo "==> Examples/ and Modules/math.kbs verified in ${ARTIFACT_NAME}.AppImage"
+# GIF pictures (IMGLOAD, SPRITELOAD) need Qt's gif plugin; the CI TestSuite
+# runs the unpackaged build, so only this notices an AppImage without it
+if [ ! -f squashfs-root/usr/plugins/imageformats/libqgif.so ]; then
+    echo "ERROR: usr/plugins/imageformats/libqgif.so (GIF pictures) missing in ${ARTIFACT_NAME}.AppImage" >&2
+    exit 1
+fi
 if [ ! -f squashfs-root/usr/plugins/platformthemes/libqgtk3.so ]; then
     echo "ERROR: usr/plugins/platformthemes/libqgtk3.so missing in ${ARTIFACT_NAME}.AppImage" >&2
     exit 1

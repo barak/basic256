@@ -34,6 +34,7 @@
 #include "basicParse.tab.h"
 #include "../src/core/CompileErrors.h"
 #include "../src/core/WordCodes.h"
+#include "../src/core/IncludeResolver.h"
 
 // Fix for MSVC unresolved external symbol strcasecmp
 #ifdef _MSC_VER
@@ -46,6 +47,7 @@
 
 #include <string.h>
 #include <stdlib.h>
+#include <ctype.h>
 
 
 extern int numifs;
@@ -60,11 +62,13 @@ extern void addIntOp(int, int);
 extern void addOp(int);
 extern void addString(char*);
 extern void addStringOp(int, char*);
+extern void newParseWarning(int);
 
 
 extern int yyparse();
 //extern YYLTYPE yylloc;
 extern int errorcode;
+extern int errorsymbol;
 extern int wordOffset;
 extern int functionDefSymbol;
 extern int subroutineDefSymbol;
@@ -80,6 +84,7 @@ extern int numparsewarnings;
 extern void clearRefArguments();
 extern void resolveRefArguments();
 extern int numargs; //need to be set to 0 when basicParse() start otherwise after a COMPILER_ERROR, the next rul will use the last value
+extern int nvarnumber; // the same: a compile that stops inside a statement leaves variables on that stack
 
 int linenumber;
 int column;
@@ -93,6 +98,11 @@ char *lexingfilename;
 // the parser - which normally does it in the programnewline action - never sees
 // the token.
 int bracedepth = 0;
+
+// Set while the lexer is inside the body of a TYPE ... END TYPE declaration
+// (the TYPEBODY start condition), so that yyerror() can blame a syntax error
+// there on what may be written in a TYPE rather than call it a syntax error.
+int typebodyopen = 0;
 
 #define MAX_INCLUDE_DEPTH 10
 YY_BUFFER_STATE include_stack[MAX_INCLUDE_DEPTH];
@@ -123,6 +133,9 @@ void unputcolon();
 %x INCLUDE
 %x INCLUDE_FILE
 %s LINEINDENT
+ /* the body of a TYPE ... END TYPE: only field names, commas and remarks,
+    and every name is a field name, keywords included (see the rules) */
+%x TYPEBODY
 
 constinteger [0-9]+
 constdecimal [0-9]*\.?[0-9]+([eE][-+]?[0-9]+)?
@@ -145,6 +158,7 @@ acos [Aa][Cc][Oo][Ss]
 alert [Aa][Ll][Ee][Rr][Tt]
 and [Aa][Nn][Dd]
 arc [Aa][Rr][Cc]
+as [Aa][Ss]
 asc [Aa][Ss][Cc]
 ascending [Aa][Ss][Cc][Ee][Nn][Dd][Ii][Nn][Gg]
 arrayadd [Aa][Rr][Rr][Aa][Yy][Aa][Dd][Dd]
@@ -206,11 +220,13 @@ do [Dd][Oo]
 editvisible [Ee][Dd][Ii][Tt][Vv][Ii][Ss][Ii][Bb][Ll][Ee]
 ellipse [Ee][Ll][Ll][Ii][Pp][Ss][Ee]
 else [Ee][Ll][Ss][Ee]
+elseif [Ee][Ll][Ss][Ee][Ii][Ff]
 end [Ee][Nn][Dd]
 endcase [Ee][Nn][Dd][ \t]*[Cc][Aa][Ss][Ee]
 endfunction [Ee][Nn][Dd][ \t]*[Ff][Uu][Nn][Cc][Tt][Ii][Oo][Nn]
 endif [Ee][Nn][Dd][ \t]*[Ii][Ff]
 endsubroutine [Ee][Nn][Dd][ \t]*[Ss][Uu][Bb][Rr][Oo][Uu][Tt][Ii][Nn][Ee]
+endtype [Ee][Nn][Dd][ \t]*[Tt][Yy][Pp][Ee]
 endtry [Ee][Nn][Dd][ \t]*[Tt][Rr][Yy]
 endwhile [Ee][Nn][Dd][ \t]*[Ww][Hh][Ii][Ll][Ee]
 error_argumentcount [Ee][Rr][Rr][Oo][Rr][_][Aa][Rr][Gg][Uu][Mm][Ee][Nn][Tt][Cc][Oo][Uu][Nn][Tt]
@@ -356,6 +372,10 @@ getcolor [Gg][Ee][Tt][Cc][Oo][Ll][Oo][Rr]
 getpenwidth [Gg][Ee][Tt][Pp][Ee][Nn][Ww][Ii][Dd][Tt][Hh]
 getsetting [Gg][Ee][Tt][Ss][Ee][Tt][Tt][Ii][Nn][Gg]
 getslice [Gg][Ee][Tt][Ss][Ll][Ii][Cc][Ee]
+gifbegin [Gg][Ii][Ff][Bb][Ee][Gg][Ii][Nn]
+gifend [Gg][Ii][Ff][Ee][Nn][Dd]
+gifframe [Gg][Ii][Ff][Ff][Rr][Aa][Mm][Ee]
+gifrecording [Gg][Ii][Ff][Rr][Ee][Cc][Oo][Rr][Dd][Ii][Nn][Gg]
 global [Gg][Ll][Oo][Bb][Aa][Ll]
 gosub [Gg][Oo][Ss][Uu][Bb]
 goto [Gg][Oo][Tt][Oo]
@@ -387,6 +407,7 @@ imagesetpixel [Ii][Mm][Aa][Gg][Ee][Ss][Ee][Tt][Pp][Ii][Xx][Ee][Ll]
 imagesmooth [Ii][Mm][Aa][Gg][Ee][Ss][Mm][Oo][Oo][Tt][Hh]
 imagetransformed [Ii][Mm][Aa][Gg][Ee][Tt][Rr][Aa][Nn][Ss][Ff][Oo][Rr][Mm][Ee][Dd]
 imagetype_bmp [Ii][Mm][Aa][Gg][Ee][Tt][Yy][Pp][Ee][_][Bb][Mm][Pp]
+imagetype_gif [Ii][Mm][Aa][Gg][Ee][Tt][Yy][Pp][Ee][_][Gg][Ii][Ff]
 imagetype_jpg [Ii][Mm][Aa][Gg][Ee][Tt][Yy][Pp][Ee][_][Jj][Pp][Gg]
 imagetype_png [Ii][Mm][Aa][Gg][Ee][Tt][Yy][Pp][Ee][_][Pp][Nn][Gg]
 imagewidth [Ii][Mm][Aa][Gg][Ee][Ww][Ii][Dd][Tt][Hh]
@@ -548,17 +569,23 @@ soundwait [Ss][Oo][Uu][Nn][Dd][Ww][Aa][Ii][Tt]
 soundwaveform [Ss][Oo][Uu][Nn][Dd][Ww][Aa][Vv][Ee][Ff][Oo][Rr][Mm]
 spritecollide [Ss][Pp][Rr][Ii][Tt][Ee][Cc][Oo][Ll][Ll][Ii][Dd][Ee]
 spritedim [Ss][Pp][Rr][Ii][Tt][Ee][Dd][Ii][Mm]
+spriteframe [Ss][Pp][Rr][Ii][Tt][Ee][Ff][Rr][Aa][Mm][Ee]
+spriteframes [Ss][Pp][Rr][Ii][Tt][Ee][Ff][Rr][Aa][Mm][Ee][Ss]
 spriteh [Ss][Pp][Rr][Ii][Tt][Ee][Hh]
 spritehide [Ss][Pp][Rr][Ii][Tt][Ee][Hh][Ii][Dd][Ee]
 spriteload [Ss][Pp][Rr][Ii][Tt][Ee][Ll][Oo][Aa][Dd]
 spritemove [Ss][Pp][Rr][Ii][Tt][Ee][Mm][Oo][Vv][Ee]
 spriteo [Ss][Pp][Rr][Ii][Tt][Ee][Oo]
+spriteplay [Ss][Pp][Rr][Ii][Tt][Ee][Pp][Ll][Aa][Yy]
+spriteplaying [Ss][Pp][Rr][Ii][Tt][Ee][Pp][Ll][Aa][Yy][Ii][Nn][Gg]
 spriteplace [Ss][Pp][Rr][Ii][Tt][Ee][Pp][Ll][Aa][Cc][Ee]
 spritepoly [Ss][Pp][Rr][Ii][Tt][Ee][Pp][Oo][Ll][Yy]
 spriter [Ss][Pp][Rr][Ii][Tt][Ee][Rr]
 sprites [Ss][Pp][Rr][Ii][Tt][Ee][Ss]
 spriteshow [Ss][Pp][Rr][Ii][Tt][Ee][Ss][Hh][Oo][Ww]
 spriteslice [Ss][Pp][Rr][Ii][Tt][Ee][Ss][Ll][Ii][Cc][Ee]
+spritespeed [Ss][Pp][Rr][Ii][Tt][Ee][Ss][Pp][Ee][Ee][Dd]
+spritestop [Ss][Pp][Rr][Ii][Tt][Ee][Ss][Tt][Oo][Pp]
 spritetext [Ss][Pp][Rr][Ii][Tt][Ee][Tt][Ee][Xx][Tt]
 spritev [Ss][Pp][Rr][Ii][Tt][Ee][Vv]
 spritew [Ss][Pp][Rr][Ii][Tt][Ee][Ww]
@@ -597,9 +624,11 @@ type_array [Tt][Yy][Pp][Ee][_][Aa][Rr][Rr][Aa][Yy]
 type_float [Tt][Yy][Pp][Ee][_][Ff][Ll][Oo][Aa][Tt]
 type_int [Tt][Yy][Pp][Ee][_][Ii][Nn][Tt]([Ee][Gg][Ee][Rr])?
 type_map [Tt][Yy][Pp][Ee][_][Mm][Aa][Pp]
+type_record [Tt][Yy][Pp][Ee][_][Rr][Ee][Cc][Oo][Rr][Dd]
 type_ref [Tt][Yy][Pp][Ee][_][Rr][Ee][Ff]
 type_string [Tt][Yy][Pp][Ee][_][Ss][Tt][Rr][Ii][Nn][Gg]
 type_unassigned [Tt][Yy][Pp][Ee][_][Uu][Nn][Aa][Ss][Ss][Ii][Gg][Nn][Ee][Dd]
+typedef ^[ \t]*[Tt][Yy][Pp][Ee][ \t]+[a-zA-Z][a-zA-Z0-9_\$]*
 typeof [Tt][Yy][Pp][Ee][Oo][Ff]
 unassign [Uu][Nn][Aa][Ss][Ss][Ii][Gg][Nn]
 unit [Uu][Nn][Ii][Tt]
@@ -710,6 +739,7 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 {arraybase}					{ count(); return B256ARRAYBASE; }
 {asc}						{ count(); return B256ASC; }
 {ascending}					{ count(); return B256ASCENDING; }
+{as}						{ count(); return B256AS; }
 {assigned}					{ count(); return B256ASSIGNED; }
 {asin}						{ count(); return B256ASIN; }
 {atan}						{ count(); return B256ATAN; }
@@ -879,6 +909,7 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 {getpenwidth}				{ count(); return B256GETPENWIDTH; }
 {getsetting}				{ count(); return B256GETSETTING; }
 {getslice}					{ count(); return B256GETSLICE; }
+{gifrecording}				{ count(); return B256GIFRECORDING; }
 {graphheight}				{ count(); return B256GRAPHHEIGHT; }
 {graphwidth}				{ count(); return B256GRAPHWIDTH; }
 {gray}						{ count(); return B256GREY; }
@@ -891,6 +922,7 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 {imagenew}					{ count(); return B256IMAGENEW; }
 {imagepixel}					{ count(); return B256IMAGEPIXEL; }
 {imagetype_bmp}				{ count(); return B256IMAGETYPE_BMP; }
+{imagetype_gif}				{ count(); return B256IMAGETYPE_GIF; }
 {imagetype_jpg}				{ count(); return B256IMAGETYPE_JPG; }
 {imagetype_png}				{ count(); return B256IMAGETYPE_PNG; }
 {imagewidth}					{ count(); return B256IMAGEWIDTH; }
@@ -974,8 +1006,10 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 {soundsamplerate}			{ count(); return B256SOUNDSAMPLERATE; }
 {soundstate}				{ count(); return B256SOUNDSTATE; }
 {spritecollide}				{ count(); return B256SPRITECOLLIDE; }
+{spriteframes}				{ count(); return B256SPRITEFRAMES; }
 {spriteh}					{ count(); return B256SPRITEH; }
 {spriteo}					{ count(); return B256SPRITEO; }
+{spriteplaying}				{ count(); return B256SPRITEPLAYING; }
 {spriter}					{ count(); return B256SPRITER; }
 {sprites}					{ count(); return B256SPRITES; }
 {spritev}					{ count(); return B256SPRITEV; }
@@ -1002,6 +1036,7 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 {type_float}				{ count(); return B256TYPE_FLOAT; }
 {type_int}					{ count(); return B256TYPE_INT; }
 {type_map}					{ count(); return B256TYPE_MAP; }
+{type_record}				{ count(); return B256TYPE_RECORD; }
 {type_ref}					{ count(); return B256TYPE_REF; }
 {type_string}				{ count(); return B256TYPE_STRING; }
 {type_unassigned}			{ count(); return B256TYPE_UNASSIGNED; }
@@ -1082,6 +1117,10 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 {ellipse}					{ count(); return B256ELLIPSE; }
 {else}						{ count(); return B256ELSE; }
 {else}":"					{ count(); unputcolon(); return B256ELSE; }
+ /* one word only: "else if" stays ELSE followed by a single line IF.  The
+  * same length as {variable}, so this earlier rule wins the tie, and a
+  * longer name such as elseifcount is still a variable */
+{elseif}					{ count(); return B256ELSEIF; }
 {endcase}					{ count(); return B256ENDCASE; }
 {endcase}":"				{ count(); unputcolon(); return B256ENDCASE; }
 {endfunction}				{ count(); return B256ENDFUNCTION; }
@@ -1090,6 +1129,9 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 {endif}":"					{ count(); unputcolon(); return B256ENDIF; }
 {endsubroutine}				{ count(); return B256ENDSUBROUTINE; }
 {endsubroutine}":"			{ count(); unputcolon(); return B256ENDSUBROUTINE; }
+ /* END TYPE outside a TYPE body - always an error, which the grammar reports */
+{endtype}					{ count(); return B256ENDTYPE; }
+{endtype}":"				{ count(); unputcolon(); return B256ENDTYPE; }
 {endtry}					{ count(); return B256ENDTRY; }
 {endtry}":"					{ count(); unputcolon(); return B256ENDTRY; }
 {endwhile}					{ count(); return B256ENDWHILE; }
@@ -1109,6 +1151,11 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 {framerate}					{ count(); return B256FRAMERATE; }
 {foreach}						{ count(); return B256FOREACH; }
 {function}					{ count(); return B256FUNCTION; }
+{gifbegin}					{ count(); return B256GIFBEGIN; }
+{gifend}					{ count(); return B256GIFEND; }
+{gifend}":"					{ count(); unputcolon(); return B256GIFEND; }
+{gifframe}					{ count(); return B256GIFFRAME; }
+{gifframe}":"				{ count(); unputcolon(); return B256GIFFRAME; }
 {global}					{ count(); return B256GLOBAL; }
 {gosub}						{ count(); return B256GOSUB; }
 {goto}						{ count(); return B256GOTO; }
@@ -1222,13 +1269,18 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 {sound}						{ count(); return B256SOUND; }
 {sort}						{ count(); return B256SORT; }
 {spritedim}					{ count(); return B256SPRITEDIM; }
+ /* both a statement (SPRITEFRAME n, f) and a function (SPRITEFRAME(n)) */
+{spriteframe}				{ count(); return B256SPRITEFRAME; }
 {spritehide}				{ count(); return B256SPRITEHIDE; }
 {spriteload}				{ count(); return B256SPRITELOAD; }
 {spritemove}				{ count(); return B256SPRITEMOVE; }
 {spriteplace}				{ count(); return B256SPRITEPLACE; }
+{spriteplay}				{ count(); return B256SPRITEPLAY; }
 {spritepoly}				{ count(); return B256SPRITEPOLY; }
 {spriteshow}				{ count(); return B256SPRITESHOW; }
 {spriteslice}				{ count(); return B256SPRITESLICE; }
+{spritespeed}				{ count(); return B256SPRITESPEED; }
+{spritestop}				{ count(); return B256SPRITESTOP; }
 {spritetext}				{ count(); return B256SPRITETEXT; }
 {stamp}						{ count(); return B256STAMP; }
 {step}						{ count(); return B256STEP; }
@@ -1354,11 +1406,58 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 	return B256LABEL;
 }
 	
+	/* TYPE Name - starts a record type declaration.  Only the whole pattern at
+	 * the start of a line is a declaration, so "type" is still an ordinary
+	 * name everywhere else (type = 3, type[i], print type).  The body that
+	 * follows is lexed in the TYPEBODY state until END TYPE.
+	 */
+{typedef} {
+	char *c;
+	count();
+	// the name is the identifier at the end of the match
+	c = yytext + strlen(yytext);
+	while (c > yytext && (isalnum((unsigned char) c[-1]) || c[-1] == '_' || c[-1] == '$')) c--;
+	yylval.number = getSymbol(c);
+	typebodyopen = 1;
+	BEGIN(TYPEBODY);
+	return B256TYPEDEF;
+}
+
+	/* .name straight after a value is a record field.  A number needs a digit
+	 * after its point, so .x can never be the tail of one, and a keyword after
+	 * the point (p.color) is matched here as one longer token, so it is a
+	 * field name too.
+	 */
+"."{variable} {
+	count();
+	yylval.number = getSymbol(yytext + 1);
+	return B256FIELD;
+}
+
 {variable} {
 	count();
 	yylval.number = getSymbol(yytext);
 	return B256VARIABLE;
 }
+
+ /* the body of a TYPE: END TYPE closes it, every name is a field name */
+<TYPEBODY>{endtype} {
+	count();
+	typebodyopen = 0;
+	BEGIN(INITIAL);
+	return B256ENDTYPE;
+}
+<TYPEBODY>{remalt}			{ count(); return B256REM; }
+<TYPEBODY>{rem}				{ count(); return B256REM; }
+<TYPEBODY>{variable} {
+	count();
+	yylval.number = getSymbol(yytext);
+	return B256FIELDNAME;
+}
+<TYPEBODY>","				{ count(); return ','; }
+<TYPEBODY>"\n"				{ return '\n'; }
+<TYPEBODY>{whitespace}		{ count(); }
+<TYPEBODY>.					{ column++; return yytext[0]; }
 
 
 "\n"	{
@@ -1426,48 +1525,41 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 
 	include_stack[numincludes] = YY_CURRENT_BUFFER;
 
-	yyin = fopen( filename, "r" );
-	if (!yyin) {
-		// check in the executable folder
-		char str[512];
-		int pathlen = snprintf(str, sizeof(str), "%s/%s", include_exec_path, filename);
-		if (pathlen >= 0 && (size_t) pathlen < sizeof(str)) {
-			yyin = fopen( str, "r" );
+	// Where the file is looked for -- the program's folder and the bundled
+	// module library, or in a project its root and modules folder -- is
+	// IncludeResolver's business (src/core/IncludeResolver.cpp). It hands back
+	// the name to store for file numbering and messages: as written for a
+	// single-file program, relative to the root in a project.
+	{
+		char *includekey = NULL;
+		int includeskip = 0;
+		int includecasewarn = 0;
+		// not straight into yyin: flex refills the current buffer from yyin, so a
+		// skipped include inside an included file must leave it alone
+		FILE *includefile = basic256_open_include(filename, include_exec_path, &includekey, &includeskip, &includecasewarn);
+		// raised here, while linenumber and filenumber still point at the INCLUDE line
+		if (includecasewarn) newParseWarning(COMPWARNING_INCLUDECASE);
+		if (includeskip) {
+			// already included in this compile (project include-once): nothing to
+			// read. The rest of the line has been eaten by this rule, so lexing
+			// just carries on with the newline after the INCLUDE.
+			free(includekey);
+			free(filename);
+			filename=NULL;
+			BEGIN(INITIAL);
+			break;
 		}
-		//fprintf(stderr, "real include %s\n", str);
-	}
-	if (!yyin) {
-		// check in the bundled module library, which ships next to the
-		// executable (see the packaging scripts and BASIC256.nsi). This lets a
-		// program pull in a shipped module by bare name -- e.g. include "math.kbs"
-		// -- from anywhere, not only when it sits beside the module file.
-		char str[512];
-		int pathlen = snprintf(str, sizeof(str), "%s/Modules/%s", include_exec_path, filename);
-		if (pathlen >= 0 && (size_t) pathlen < sizeof(str)) {
-			yyin = fopen( str, "r" );
-		}
-	}
-#ifdef __EMSCRIPTEN__
-	if (!yyin) {
-		// Browser build: there is no executable folder to be next to. Modules/
-		// is baked into the virtual filesystem at a fixed /Modules by the
-		// --embed-file link option (CMakeLists.txt, EMSCRIPTEN block), so look
-		// there by absolute path rather than trusting what applicationDirPath()
-		// reports under Emscripten. Keeps "include \"math.kbs\"" meaning the
-		// same thing in the browser as it does on the desktop.
-		char str[512];
-		int pathlen = snprintf(str, sizeof(str), "/Modules/%s", filename);
-		if (pathlen >= 0 && (size_t) pathlen < sizeof(str)) {
-			yyin = fopen( str, "r" );
-		}
-	}
-#endif
-	if ( ! yyin ) {
+		if ( ! includefile ) {
+			free(includekey);
 			BEGIN(INITIAL);
 			free(filename);
 			filename=NULL;
 			errorcode = COMPERR_INCLUDEFILE;
 			return -1;
+		}
+		yyin = includefile;
+		free(filename);
+		filename = includekey;
 	}
 
 	include_linenumber[numincludes] = linenumber;	// save last level's line number
@@ -1529,6 +1621,16 @@ zfill [Zz][Ff][Ii][Ll][Ll]
 		//yy_delete_buffer( YY_CURRENT_BUFFER );
 	} else {
 
+		// a TYPE left open at the end of an included file: report it as such
+		// (returned as -1, the end of input, so the parser keeps the error)
+		if (typebodyopen) {
+			typebodyopen = 0;
+			BEGIN(INITIAL);
+			linenumber = testIfOnTable(numincludes);
+			errorcode = COMPERR_TYPENOEND;
+			return -1;
+		}
+
 		// check for unclosed if and other structures
 		if (testIfOnTable(numincludes)!=-1) {
 			linenumber = testIfOnTable(numincludes);
@@ -1572,6 +1674,7 @@ void count() {
 int basicParse(char *code) {
 	BEGIN(INITIAL);
 	numargs=0;
+	nvarnumber=0;
 	YY_BUFFER_STATE bp;
 	
 	numparsewarnings=0;
@@ -1583,6 +1686,8 @@ int basicParse(char *code) {
 	column = 0;
 	bracedepth = 0;
 	errorcode = COMPERR_NONE;
+	errorsymbol = -1;
+	typebodyopen = 0;
 	functionDefSymbol = -1;
 	subroutineDefSymbol = -1;
 	

@@ -141,6 +141,7 @@ bool Error::isFatal(int errornumber) {
 QString Error::getErrorMessage(char **symtable) {
 	// get the error message for the current error
 	QString errormessage("");
+	QString extratext = extra;
 	switch(e) {
 		case ERROR_NOSUCHLABEL:
 			errormessage = tr("No such label %VARNAME%");
@@ -511,6 +512,71 @@ QString Error::getErrorMessage(char **symtable) {
 		case ERROR_HSV:
 			errormessage = tr("HSV needs a hue from 0 to 360, and saturation, value and alpha from 0 to 100");
 			break;
+		case ERROR_NOTRECORD:
+			if (var >= 0) {
+				errormessage = tr("Variable %VARNAME% is not a record");
+			} else {
+				// a later link of a chain such as a.b.c - the extra text is the field
+				errormessage = tr("Value is not a record");
+			}
+			break;
+		case ERROR_RECORDFIELD:
+			// the extra text is "type<TAB>field" - see Interpreter::recordFieldError()
+			{
+				const QString type = extra.section(QLatin1Char('\t'), 0, 0);
+				const QString field = extra.section(QLatin1Char('\t'), 1, 1);
+				errormessage = tr("Record of type %1 has no field %2").arg(type, field);
+				extratext = QString();
+			}
+			break;
+		case ERROR_RECORDOPERATION:
+			errormessage = tr("Records can only be compared with = and <>, and cannot be used in arithmetic or turned into text");
+			break;
+		case ERROR_RECORDSERIALIZE:
+			errormessage = tr("Records cannot be serialized yet");
+			break;
+		case ERROR_IMAGEFORMAT:
+			errormessage = tr("Image format not supported by this installation");
+			break;
+		case ERROR_IMAGETOOLARGE:
+			errormessage = tr("Animated image is too large to load (its frames need more than 256 MB)");
+			break;
+		case ERROR_SPRITEFRAME:
+			errormessage = tr("Sprite frame number out of range");
+			break;
+		case ERROR_SPRITEPLAY:
+			errormessage = tr("SPRITEPLAY loops must be -1 or more and its mode 0, 1 or 2");
+			break;
+		case ERROR_SPRITESPEED:
+			errormessage = tr("Sprite speed must be greater than zero");
+			break;
+		case ERROR_GIFNOTRECORDING:
+			errormessage = tr("No GIF recording is open (GIFBEGIN starts one)");
+			break;
+		case ERROR_GIFRECORDING:
+			errormessage = tr("A GIF recording is already open (GIFEND finishes it)");
+			break;
+		case ERROR_GIFDELAY:
+			errormessage = tr("GIF delay must be from 1 to 65535 hundredths of a second");
+			break;
+		case ERROR_GIFLOOPS:
+			errormessage = tr("GIF loops must be from 0 to 65535");
+			break;
+		case ERROR_GIFOPEN:
+			errormessage = tr("Unable to create the GIF file");
+			break;
+		case ERROR_GIFWRITE:
+			errormessage = tr("Unable to write the GIF file");
+			break;
+		case ERROR_GIFSIZE:
+			errormessage = tr("Graphics size changed during GIF recording");
+			break;
+		case ERROR_GIFFRAMES:
+			errormessage = tr("A GIF recording can hold at most 3000 frames");
+			break;
+		case ERROR_GIFNOFRAMES:
+			errormessage = tr("GIF recording has no frames (GIFFRAME adds one)");
+			break;
 
 
 
@@ -589,7 +655,7 @@ QString Error::getErrorMessage(char **symtable) {
 	}
 	//
 	// append extra if needed
-	if (extra!="") errormessage += " (" + extra + ")";
+	if (extratext!="") errormessage += " (" + extratext + ")";
 	//
 	return errormessage;
 }

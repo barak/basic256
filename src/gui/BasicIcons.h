@@ -41,6 +41,7 @@ public:
     QIcon runIcon;
     QIcon debugIcon;
     QIcon stepIcon;
+    QIcon pauseIcon;
     QIcon breakIcon;
     QIcon stopIcon;
     QIcon fontIcon;
@@ -59,6 +60,11 @@ public:
     QIcon zoomInIcon;
     QIcon zoomOutIcon;
     QIcon closeIcon;
+    // editor tabs of an open project: its main file, and its other files
+    QIcon projectMainIcon;
+    QIcon projectFileIcon;
+    // a picture in the Project window
+    QIcon previewIcon;
 
 };
 

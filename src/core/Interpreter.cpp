@@ -15,6 +15,7 @@
  **/
 
 #include "InterpreterPrivate.h"
+#include "IncludeResolver.h"
 
 Error *error;	// define the extern here
 
@@ -23,6 +24,11 @@ Interpreter::Interpreter(QLocale *applocale, GraphicsBuffer *appgraphics, BasicK
 	  sprites(appgraphics),
 	  fileSecurity([this](const QString &what, const QString &resolved) { return askAllowFile(what, resolved); }) {
 	//yydebug = 1;
+	debugMode = 0;
+	debugStopDepth = 0;
+	debugBreakPoints = NULL;
+	debugShowAllVariables = false;
+	debugVariablesStale = false;
 	fastgraphics = false;
 	frameRateSet = false;
 	graphicsPending = false;
@@ -130,6 +136,7 @@ QString Interpreter::opname(int op) {
 	case OP_COUNTX : return QString("OP_COUNTX");
 	case OP_CURRENTDIR : return QString("OP_CURRENTDIR");
 	case OP_CURRLINE : return QString("OP_CURRLINE");
+	case OP_RESTORELINE : return QString("OP_RESTORELINE");
 	case OP_DAY : return QString("OP_DAY");
 	case OP_DBCLOSE : return QString("OP_DBCLOSE");
 	case OP_DBCLOSESET : return QString("OP_DBCLOSESET");
@@ -312,6 +319,16 @@ QString Interpreter::opname(int op) {
 	case OP_READLINE : return QString("OP_READLINE");
 	case OP_RECT : return QString("OP_RECT");
 	case OP_REDIM : return QString("OP_REDIM");
+	case OP_REC_NEW : return QString("OP_REC_NEW");
+	case OP_FIELD_GET : return QString("OP_FIELD_GET");
+	case OP_VAR_FGET : return QString("OP_VAR_FGET");
+	case OP_VAR_FSET : return QString("OP_VAR_FSET");
+	case OP_ARR_FGET : return QString("OP_ARR_FGET");
+	case OP_ARR_FSET : return QString("OP_ARR_FSET");
+	case OP_VAR_FPGET : return QString("OP_VAR_FPGET");
+	case OP_VAR_FPSET : return QString("OP_VAR_FPSET");
+	case OP_ARR_FPGET : return QString("OP_ARR_FPGET");
+	case OP_ARR_FPSET : return QString("OP_ARR_FPSET");
 	case OP_REFRESH : return QString("OP_REFRESH");
 	case OP_REGEXMINIMAL : return QString("OP_REGEXMINIMAL");
 	case OP_REPLACE : return QString("OP_REPLACE");
@@ -376,6 +393,18 @@ QString Interpreter::opname(int op) {
 	case OP_SPRITEW : return QString("OP_SPRITEW");
 	case OP_SPRITEX : return QString("OP_SPRITEX");
 	case OP_SPRITEY : return QString("OP_SPRITEY");
+	case OP_SPRITEPLAY : return QString("OP_SPRITEPLAY");
+	case OP_SPRITESTOP : return QString("OP_SPRITESTOP");
+	case OP_SPRITESETFRAME : return QString("OP_SPRITESETFRAME");
+	case OP_SPRITEFRAME : return QString("OP_SPRITEFRAME");
+	case OP_SPRITEFRAMES : return QString("OP_SPRITEFRAMES");
+	case OP_SPRITEPLAYING : return QString("OP_SPRITEPLAYING");
+	case OP_SPRITESPEED : return QString("OP_SPRITESPEED");
+	case OP_GIFBEGIN : return QString("OP_GIFBEGIN");
+	case OP_GIFFRAME : return QString("OP_GIFFRAME");
+	case OP_GIFFRAMEDELAY : return QString("OP_GIFFRAMEDELAY");
+	case OP_GIFEND : return QString("OP_GIFEND");
+	case OP_GIFRECORDING : return QString("OP_GIFRECORDING");
 	case OP_SQR : return QString("OP_SQR");
 	case OP_STACKDUP : return QString("OP_STACKDUP");
 	case OP_STACKDUP2 : return QString("OP_STACKDUP2");
@@ -516,6 +545,7 @@ void Interpreter::setStatus(run_status s) {
 }
 
 void Interpreter::watchvariable(bool doit, int i) {
+	if (doit && skipWatch()) return;
 	// send an event to the variable watch window to display a variable/array content
 	if (doit) {
 		int level = variables->getrecurse();
@@ -531,6 +561,7 @@ void Interpreter::watchvariable(bool doit, int i) {
 	}
 }
 void Interpreter::watchvariable(bool doit, int i, int x, int y) {
+	if (doit && skipWatch()) return;
 	// send an event to the variable watch window to display aan array element's value
 	if (doit) {
 		int level = variables->getrecurse();
@@ -546,6 +577,7 @@ void Interpreter::watchvariable(bool doit, int i, int x, int y) {
 	}
 }
 void Interpreter::watchvariable(bool doit, int i, QString k) {
+	if (doit && skipWatch()) return;
 	// send an event to the variable watch window to display a map element's value
 	if (doit) {
 		int level = variables->getrecurse();
@@ -561,11 +593,148 @@ void Interpreter::watchvariable(bool doit, int i, QString k) {
 	}
 }
 
+DataElement *Interpreter::recordField(DataElement *rec, int field, int var, int x, int y) {
+	DataElement *f = rec ? rec->recordGetField(field) : NULL;		// DONT RELEASE
+	if (!f) {
+		const int err = DataElement::getError(true);
+		if (err == ERROR_RECORDFIELD) {
+			// "type<TAB>field" - Error::getErrorMessage() builds the sentence
+			const RecordTypeInfo *info = RecordRegistry::type(rec->recordTypeIndex());
+			error->q(ERROR_RECORDFIELD, var, x, y, (info ? info->name : QStringLiteral("?")) + QLatin1Char('\t') + RecordRegistry::fieldName(field));
+		} else if (var >= 0) {
+			error->q(ERROR_NOTRECORD, var, x, y, QString());
+		} else {
+			// a link further down a chain, a.b.c: there is no variable to name
+			error->q(ERROR_NOTRECORD, QStringLiteral(".") + RecordRegistry::fieldName(field));
+		}
+	}
+	return f;
+}
+
+void Interpreter::popFieldPath(QVector<int> &links) {
+	int n = stack->popInt();
+	if (n < 0) n = 0;
+	links.resize(n);
+	for (int l = n - 1; l >= 0; l--) links[l] = stack->popInt();
+}
+
+DataElement *Interpreter::recordFieldPath(DataElement *rec, int field, const QVector<int> &links, int var, int x, int y) {
+	DataElement *f = recordField(rec, field, var, x, y);		// DONT RELEASE
+	for (int l = 0; f && l < links.size(); l++) {
+		f = recordField(f, links[l], -1);
+	}
+	return f;
+}
+
+DataElement *Interpreter::recordElement(int var, DataElement *row, DataElement *col, int &r, int &c, QString &key) {
+	// mirrors OP_ARR_GET: arraybase, clamping, and the map key from col
+	DataElement *vdata = variables->getData(var);			// DONT RELEASE
+	DataElement *el = NULL;
+	switch (DataElement::getType(vdata)) {
+		case T_ARRAY:
+			c = convert->getInt(col) - arraybase;
+			r = convert->getInt(row) - arraybase;
+			if (c<0) c=0;
+			if (r<0) r=0;
+			el = vdata->arrayGetData(r, c);		// DONT RELEASE
+			if (DataElement::getError()) {error->q(DataElement::getError(true),var,r+arraybase,c+arraybase);}
+			break;
+		case T_MAP:
+			key = convert->getString(col);
+			el = vdata->mapGetData(key);			// DONT RELEASE
+			if (DataElement::getError()) {error->q(DataElement::getError(true),var);}
+			break;
+		default:
+			error->q(ERROR_ARRAYORMAPEXPR);
+	}
+	return el;
+}
+
 void Interpreter::watchdecurse(bool doit) {
+	if (doit && skipWatch()) return;
 	// send an event to the variable watch window to remove a function's variables
 	if (doit) {
 		emit(varWinDropLevel(variables->getrecurse()));
 	}
+}
+
+bool Interpreter::skipWatch() {
+	// Running to a breakpoint (or stepping over or out of a call) at full
+	// speed: a blocking round trip to the variable window for every
+	// assignment would cost more than the program itself, so the window is
+	// left alone and rebuilt when the run stops
+	if (debugMode >= 2 && settingsDebugSpeed <= SETTINGSDEBUGSPEEDMIN) {
+		debugVariablesStale = true;
+		return true;
+	}
+	return false;
+}
+
+void Interpreter::watchallvariables() {
+	// A normal Run does not report assignments to the variable window, so when
+	// the user pauses it the window is empty. Send every variable that has a
+	// value, at every call level, once; from then on debugMode is set and
+	// watchvariable() keeps the window up to date.
+	const int levels = variables->getrecurse();
+	const int n = variables->count();
+	for (int level = 0; level <= levels; level++) {
+		for (int varnum = 0; varnum < n; varnum++) {
+			if (variables->isAssignedAt(varnum, level)) {
+				emit(varWinAssign(&variables, varnum, level));
+			}
+		}
+	}
+}
+
+int Interpreter::debugCallDepth() {
+	return debugStopDepth;
+}
+
+bool Interpreter::debugStopHere() {
+	// Should a Debug run stop on the line about to run? Called on each line
+	// of the main program while debugMode is set.
+	if (debugMode == 1) return true;	// stepping, or Pause was pressed
+	if (debugBreakPoints && debugBreakPoints->contains(currentLine-1)) return true;
+	// Step Over runs whole calls, so it stops once the program is back at
+	// the depth it stopped at, or has returned out of it. Step Out runs
+	// until the current GOSUB, subroutine or function has returned.
+	const int depth = callstack->count();
+	if (debugMode == 3) return depth <= debugStopDepth;
+	if (debugMode == 4) return depth < debugStopDepth;
+	return false;
+}
+
+void Interpreter::debugWait(bool onError) {
+	// Park the interpreter thread until the user presses Step, Run to or Stop
+	// (or only Stop, after an error). The mutex is taken before the signal is
+	// sent so the GUI cannot wake us before we are waiting.
+	debugStopDepth = callstack->count();
+	flushGraphics();
+	if (debugVariablesStale) {
+		// rows may belong to calls that have since returned - start afresh
+		debugVariablesStale = false;
+		debugShowAllVariables = false;
+		emit(varWinRebuildBegin());
+		watchallvariables();
+		emit(varWinRebuildEnd());
+	} else if (debugShowAllVariables) {
+		debugShowAllVariables = false;
+		watchallvariables();
+	}
+	mydebugmutex->lock();
+	// Stop clears debugMode under this mutex, so if it came first there is
+	// nobody left to wake us - do not wait
+	if (debugMode == 0 || status == R_STOPPING) {
+		mydebugmutex->unlock();
+		return;
+	}
+	if (onError) {
+		emit(debugStoppedOnError());
+	} else {
+		emit(debugNextStep());
+	}
+	waitDebugCond->wait(mydebugmutex);
+	mydebugmutex->unlock();
 }
 
 // ---------------------------------------------------------------------------
@@ -970,7 +1139,222 @@ void Interpreter::decreaserecurse() {
 }
 
 
-int Interpreter::compileProgram(char *code) {
+// The text of a compile warning or error, without "COMPILE ERROR on line n: "
+// and the full stop - shared with the editor's own check (ProgramCheck).
+QString Interpreter::compileWarningText(int warning) {
+	QString msg;
+	switch(warning) {
+	case COMPWARNING_MAXIMUMWARNINGS:
+		msg += tr("The maximum number of compiler warnings have been displayed");
+		break;
+	case COMPWARNING_DEPRECATED_FORM:
+		msg += tr("Statement format has been deprecated. It is recommended that you reauthor");
+		break;
+	case COMPWARNING_DEPRECATED_REF:
+		msg += tr("You should use REF() when passing arguments, not in the SUBROUTINE/FUNCTION definition");
+		break;
+	case COMPWARNING_INCLUDECASE:
+		msg += tr("The letter case of the include file name differs from the file on disk; this program will fail on Linux, Raspberry Pi and in the browser");
+		break;
+
+	default:
+		msg += tr("Unknown compiler warning #") + QString::number(warning);
+	}
+	return msg;
+}
+
+QString Interpreter::compileErrorText(int result, int errorColumn) {
+	QString msg;
+	switch(result) {
+	case COMPERR_FUNCTIONGOTO:
+		msg += tr("You may not define a label or use a GOTO or GOSUB statement in a FUNCTION/SUBROUTINE declaration");
+		break;
+	case COMPERR_GLOBALNOTHERE:
+		msg += tr("You may not define GLOBAL variable(s) inside an IF, loop, TRY, CATCH, or FUNCTION/SUBROUTINE");
+		break;
+	case COMPERR_FUNCTIONNOTHERE:
+		msg += tr("You may not define a FUNCTION/SUBROUTINE inside an IF, loop, TRY, CATCH, or other FUNCTION/SUBROUTINE");
+		break;
+	case COMPERR_ENDFUNCTION:
+		msg += tr("END FUNCTION without matching FUNCTION");
+		break;
+	case COMPERR_ENDSUBROUTINE:
+		msg += tr("END SUBROUTINE without matching SUBROUTINE");
+		break;
+	case COMPERR_FUNCTIONNOEND:
+		msg += tr("FUNCTION without matching END FUNCTION statement");
+		break;
+	case COMPERR_SUBROUTINENOEND:
+		msg += tr("SUBROUTINE without matching END SUBROUTINE statement");
+		break;
+	case COMPERR_FORNOEND:
+		msg += tr("FOR without matching NEXT statement");
+		break;
+	case COMPERR_WHILENOEND:
+		msg += tr("WHILE without matching END WHILE statement");
+		break;
+	case COMPERR_DONOEND:
+		msg += tr("DO without matching UNTIL statement");
+		break;
+	case COMPERR_ELSENOEND:
+		msg += tr("ELSE without matching END IF or END CASE statement");
+		break;
+	case COMPERR_IFNOEND:
+		msg += tr("IF without matching END IF or ELSE statement");
+		break;
+	case COMPERR_UNTIL:
+		msg += tr("UNTIL without matching DO");
+		break;
+	case COMPERR_ENDWHILE:
+		msg += tr("END WHILE without matching WHILE");
+		break;
+	case COMPERR_ELSE:
+		msg += tr("ELSE without matching IF");
+		break;
+	case COMPERR_ELSEIF:
+		msg += tr("ELSEIF without matching IF");
+		break;
+	case COMPERR_ELSEIFAFTERELSE:
+		msg += tr("ELSEIF after ELSE in the same IF");
+		break;
+	case COMPERR_ELSEIFONELINE:
+		msg += tr("ELSEIF can only follow an IF that has THEN at the end of the line");
+		break;
+	case COMPERR_ENDIF:
+		msg += tr("END IF without matching IF");
+		break;
+	case COMPERR_NEXT:
+		msg += tr("NEXT without matching FOR");
+		break;
+	case COMPERR_RETURNVALUE:
+		msg += tr("RETURN with a value is only valid inside a FUNCTION");
+		break;
+	case COMPERR_CONTINUEDO:
+		msg += tr("CONTINUE DO without matching DO");
+		break;
+	case COMPERR_CONTINUEFOR:
+		msg += tr("CONTINUE DO without matching DO");
+		break;
+	case COMPERR_CONTINUEWHILE:
+		msg += tr("CONTINUE WHILE without matching WHILE");
+		break;
+	case COMPERR_EXITDO:
+		msg += tr("EXIT DO without matching DO");
+		break;
+	case COMPERR_EXITFOR:
+		msg += tr("EXIT FOR without matching FOR");
+		break;
+	case COMPERR_EXITWHILE:
+		msg += tr("EXIT WHILE without matching WHILE");
+		break;
+	case COMPERR_INCLUDEFILE:
+		msg += tr("Unable to open INCLUDE file");
+		break;
+	case COMPERR_INCLUDEDEPTH:
+		msg += tr("Maximum depth of INCLUDE files");
+		break;
+	case COMPERR_TRYNOEND:
+		msg += tr("TRY without matching CATCH statement");
+		break;
+	case COMPERR_CATCH:
+		msg += tr("CATCH without matching TRY statement");
+		break;
+	case COMPERR_CATCHNOEND:
+		msg += tr("CATCH without matching ENDTRY statement");
+		break;
+	case COMPERR_ENDTRY:
+		msg += tr("ENDTRY without matching CATCH statement");
+		break;
+	case COMPERR_ENDBEGINCASE:
+		msg += tr("CASE without matching BEGIN CASE statement");
+		break;
+	case COMPERR_ENDENDCASEBEGIN:
+		msg += tr("END CASE without matching BEGIN CASE statement");
+		break;
+	case COMPERR_ENDENDCASE:
+		msg += tr("END CASE without matching CASE statement");
+		break;
+	case COMPERR_BEGINCASENOEND:
+		msg += tr("BEGIN CASE without matching END CASE statement");
+		break;
+	case COMPERR_CASENOEND:
+		msg += tr("CASE without next CASE or matching END CASE statement");
+		break;
+	case COMPERR_LABELREDEFINED:
+		msg += tr("Labels, functions and subroutines must have a unique name");
+		break;
+	case COMPERR_NEXTWRONGFOR:
+		msg += tr("Variable in NEXT does not match FOR");
+		break;
+	case COMPERR_INCLUDEMAX:
+		msg += tr("Maximum number of INCLUDE files");
+		break;
+	case COMPERR_INCLUDENOTALONE:
+		msg += tr("INCLUDE must be placed in a separate line");
+		break;
+	case COMPERR_INCLUDENOFILE:
+		msg += tr("No file specified for INCLUDE");
+		break;
+	case COMPERR_ONERRORCALL:
+		msg += tr("Cannot pass arguments to a SUBROUTINE used by ONERROR statement");
+		break;
+	case COMPERR_NUMBERTOOLARGE:
+		msg += tr("Number too large");
+		break;
+	case COMPERR_SORTOPTION:
+		msg += tr("SORT option repeated, or both ASCENDING and DESCENDING given");
+		break;
+	case COMPERR_FIELDUNKNOWN:
+		msg += tr("No TYPE declares a field named %1").arg(errorSymbolName());
+		break;
+	case COMPERR_TYPEUNKNOWN:
+		msg += tr("%1 is not a TYPE declared before this line").arg(errorSymbolName());
+		break;
+	case COMPERR_TYPENOTTOPLEVEL:
+		msg += tr("TYPE must be declared on its own, outside any FUNCTION, SUBROUTINE, IF or loop");
+		break;
+	case COMPERR_TYPEREDEFINED:
+		msg += tr("The name %1 is already used by a TYPE, FUNCTION, SUBROUTINE or label").arg(errorSymbolName());
+		break;
+	case COMPERR_FIELDDUPLICATE:
+		msg += tr("Field %1 is declared twice in this TYPE").arg(errorSymbolName());
+		break;
+	case COMPERR_TYPEEMPTY:
+		msg += tr("TYPE %1 has no fields").arg(errorSymbolName());
+		break;
+	case COMPERR_TYPESTATEMENT:
+		msg += tr("Only field names, separated by commas, can be written inside a TYPE");
+		break;
+	case COMPERR_TYPENOEND:
+		msg += tr("TYPE without matching END TYPE statement");
+		break;
+	case COMPERR_ENDTYPE:
+		msg += tr("END TYPE without matching TYPE");
+		break;
+	case COMPERR_RECORDARGS:
+		msg += tr("Record constructors take no arguments in this version");
+		break;
+
+	default:
+		if(errorColumn==0) {
+			msg += tr("Syntax error around beginning line");
+		} else {
+			msg += tr("Syntax error around character ") + QString::number(errorColumn);
+		}
+	}
+	return msg;
+}
+
+QString Interpreter::errorSymbolName() {
+	// the name the parser blamed for the last compile error (a TYPE or field
+	// name) - read before freeBasicParse() takes the symbol table away
+	if (errorsymbol >= 0 && errorsymbol < numsyms && symtable && symtable[errorsymbol]) {
+		return QString::fromUtf8(symtable[errorsymbol]);
+	}
+	return QStringLiteral("?");
+}
+
+int Interpreter::compileProgram(char *code, const QString &sourceFile) {
 	if (initializeBasicParse() != 0) {
 		emit(outputError(tr("COMPILE ERROR") + QStringLiteral(": ") + tr("Out of memory") + QStringLiteral(".\n")));
 		return -1;
@@ -978,6 +1362,8 @@ int Interpreter::compileProgram(char *code) {
 	// include_exec_path = QCoreApplication::applicationDirPath().toUtf8().data();
 	static QByteArray execPathUtf8 = QCoreApplication::applicationDirPath().toUtf8();
 	include_exec_path = execPathUtf8.data();
+	// tells INCLUDE whether this is a project's program (see IncludeResolver.h)
+	basic256_include_begin(sourceFile.toUtf8().constData());
 		int result = basicParse(code);
 	//
 	// display warnings from compile and free the lexing file name string
@@ -993,20 +1379,7 @@ int Interpreter::compileProgram(char *code) {
 			gotowarning = false;
 		}
 		msg += tr(" on line ") + QString::number(parsewarningtablelinenumber[i]) + QStringLiteral(": ");
-		switch(parsewarningtable[i]) {
-			case COMPWARNING_MAXIMUMWARNINGS:
-				msg += tr("The maximum number of compiler warnings have been displayed");
-				break;
-			case COMPWARNING_DEPRECATED_FORM:
-				msg += tr("Statement format has been deprecated. It is recommended that you reauthor");
-				break;
-			case COMPWARNING_DEPRECATED_REF:
-				msg += tr("You should use REF() when passing arguments, not in the SUBROUTINE/FUNCTION definition");
-				break;
-
-			default:
-				msg += tr("Unknown compiler warning #") + QString::number(parsewarningtable[i]);
-		}
+		msg += compileWarningText(parsewarningtable[i]);
 		msg += QStringLiteral(".\n");
 		emit(outputError(msg));
 		//
@@ -1023,144 +1396,7 @@ int Interpreter::compileProgram(char *code) {
 			gotoerror = false;
 		}
 		msg += tr(" on line ") + QString::number(linenumber) + QStringLiteral(": ");
-		switch(result) {
-			case COMPERR_FUNCTIONGOTO:
-				msg += tr("You may not define a label or use a GOTO or GOSUB statement in a FUNCTION/SUBROUTINE declaration");
-				break;
-			case COMPERR_GLOBALNOTHERE:
-				msg += tr("You may not define GLOBAL variable(s) inside an IF, loop, TRY, CATCH, or FUNCTION/SUBROUTINE");
-				break;
-			case COMPERR_FUNCTIONNOTHERE:
-				msg += tr("You may not define a FUNCTION/SUBROUTINE inside an IF, loop, TRY, CATCH, or other FUNCTION/SUBROUTINE");
-				break;
-			case COMPERR_ENDFUNCTION:
-				msg += tr("END FUNCTION without matching FUNCTION");
-				break;
-			case COMPERR_ENDSUBROUTINE:
-				msg += tr("END SUBROUTINE without matching SUBROUTINE");
-				break;
-			case COMPERR_FUNCTIONNOEND:
-				msg += tr("FUNCTION without matching END FUNCTION statement");
-				break;
-			case COMPERR_SUBROUTINENOEND:
-				msg += tr("SUBROUTINE without matching END SUBROUTINE statement");
-				break;
-			case COMPERR_FORNOEND:
-				msg += tr("FOR without matching NEXT statement");
-				break;
-			case COMPERR_WHILENOEND:
-				msg += tr("WHILE without matching END WHILE statement");
-				break;
-			case COMPERR_DONOEND:
-				msg += tr("DO without matching UNTIL statement");
-				break;
-			case COMPERR_ELSENOEND:
-				msg += tr("ELSE without matching END IF or END CASE statement");
-				break;
-			case COMPERR_IFNOEND:
-				msg += tr("IF without matching END IF or ELSE statement");
-				break;
-			case COMPERR_UNTIL:
-				msg += tr("UNTIL without matching DO");
-				break;
-			case COMPERR_ENDWHILE:
-				msg += tr("END WHILE without matching WHILE");
-				break;
-			case COMPERR_ELSE:
-				msg += tr("ELSE without matching IF");
-				break;
-			case COMPERR_ENDIF:
-				msg += tr("END IF without matching IF");
-				break;
-			case COMPERR_NEXT:
-				msg += tr("NEXT without matching FOR");
-				break;
-			case COMPERR_RETURNVALUE:
-				msg += tr("RETURN with a value is only valid inside a FUNCTION");
-				break;
-			case COMPERR_CONTINUEDO:
-				msg += tr("CONTINUE DO without matching DO");
-				break;
-			case COMPERR_CONTINUEFOR:
-				msg += tr("CONTINUE DO without matching DO");
-				break;
-			case COMPERR_CONTINUEWHILE:
-				msg += tr("CONTINUE WHILE without matching WHILE");
-				break;
-			case COMPERR_EXITDO:
-				msg += tr("EXIT DO without matching DO");
-				break;
-			case COMPERR_EXITFOR:
-				msg += tr("EXIT FOR without matching FOR");
-				break;
-			case COMPERR_EXITWHILE:
-				msg += tr("EXIT WHILE without matching WHILE");
-				break;
-			case COMPERR_INCLUDEFILE:
-				msg += tr("Unable to open INCLUDE file");
-				break;
-			case COMPERR_INCLUDEDEPTH:
-				msg += tr("Maximum depth of INCLUDE files");
-				break;
-			case COMPERR_TRYNOEND:
-				msg += tr("TRY without matching CATCH statement");
-				break;
-			case COMPERR_CATCH:
-				msg += tr("CATCH without matching TRY statement");
-				break;
-			case COMPERR_CATCHNOEND:
-				msg += tr("CATCH without matching ENDTRY statement");
-				break;
-			case COMPERR_ENDTRY:
-				msg += tr("ENDTRY without matching CATCH statement");
-				break;
-			case COMPERR_ENDBEGINCASE:
-				msg += tr("CASE without matching BEGIN CASE statement");
-				break;
-			case COMPERR_ENDENDCASEBEGIN:
-				msg += tr("END CASE without matching BEGIN CASE statement");
-				break;
-			case COMPERR_ENDENDCASE:
-				msg += tr("END CASE without matching CASE statement");
-				break;
-			case COMPERR_BEGINCASENOEND:
-				msg += tr("BEGIN CASE without matching END CASE statement");
-				break;
-			case COMPERR_CASENOEND:
-				msg += tr("CASE without next CASE or matching END CASE statement");
-				break;
-			case COMPERR_LABELREDEFINED:
-				msg += tr("Labels, functions and subroutines must have a unique name");
-				break;
-			case COMPERR_NEXTWRONGFOR:
-				msg += tr("Variable in NEXT does not match FOR");
-				break;
-			case COMPERR_INCLUDEMAX:
-				msg += tr("Maximum number of INCLUDE files");
-				break;
-			case COMPERR_INCLUDENOTALONE:
-				msg += tr("INCLUDE must be placed in a separate line");
-				break;
-			case COMPERR_INCLUDENOFILE:
-				msg += tr("No file specified for INCLUDE");
-				break;
-			case COMPERR_ONERRORCALL:
-				msg += tr("Cannot pass arguments to a SUBROUTINE used by ONERROR statement");
-				break;
-			case COMPERR_NUMBERTOOLARGE:
-				msg += tr("Number too large");
-				break;
-			case COMPERR_SORTOPTION:
-				msg += tr("SORT option repeated, or both ASCENDING and DESCENDING given");
-				break;
-
-			default:
-				if(column==0) {
-					msg += tr("Syntax error around beginning line");
-				} else {
-					msg += tr("Syntax error around character ") + QString::number(column);
-				}
-		}
+		msg += compileErrorText(result, column);
 		msg += QStringLiteral(".\n");
 		emit(outputError(msg));
 
@@ -1169,6 +1405,9 @@ int Interpreter::compileProgram(char *code) {
 		status = R_STOPPED;
 		return -1;
 	}
+
+	// the TYPE declarations, kept for as long as the records of this run live
+	RecordRegistry::loadFromParser();
 
 	currentLine = 1;
 	return 0;
@@ -1180,6 +1419,7 @@ Interpreter::initialize() {
 	imageSmooth = false;
 	op = wordCode;
 	callstack = new addrStack();
+	debugStopDepth = 0;
 	onerrorstack = new addrStack();
 	onstopaddr = NULL;
 	trycatchstack = NULL;
@@ -1334,6 +1574,16 @@ Interpreter::cleanup() {
 	}
 
 	delete(convert);
+
+	// a GIF recording the program left open (no GIFEND, STOP or an error) is
+	// written out, so the frames recorded so far are not lost
+	if (gif.isRecording()) {
+		const QString giffile = gif.fileName();
+		if (finishGifRecording() == GifRecorder::WriteFailed) {
+			emit(outputError(tr("The GIF file %1 could not be written.").arg(giffile) + "\n"));
+		}
+	}
+
 	// Clean up sprites
 	sprites.clear();
 	
@@ -1443,7 +1693,11 @@ Interpreter::run() {
 	settingsAllowSetting = settings.value(SETTINGSALLOWSETTING, SETTINGSALLOWSETTINGDEFAULT).toBool();
 	settingsAllowPort = settings.value(SETTINGSALLOWPORT, SETTINGSALLOWPORTDEFAULT).toInt();
 	settingsNetListenAny = settings.value(SETTINGSNETLISTENANY, SETTINGSNETLISTENANYDEFAULT).toBool();
-	// the file rule is anchored to the folder the program was loaded from
+	// the file rule is anchored to the folder the program was loaded from.
+	// A project run relies on this: RunController makes the project root the
+	// current folder before compiling, so the whole project -- Assets/,
+	// Modules/, every subfolder -- is the program root and its files are used
+	// without a permission prompt. FileSecurity itself knows nothing of projects.
 	fileSecurity.startRun(QDir::currentPath(), settings.value(SETTINGSALLOWFILE, SETTINGSALLOWFILEDEFAULT).toInt());
 	settingsSettingsAccess = settings.value(SETTINGSSETTINGSACCESS, SETTINGSSETTINGSACCESSDEFAULT).toInt();
 	settingsSettingsMax = settings.value(SETTINGSSETTINGSMAX, SETTINGSSETTINGSMAXDEFAULT).toInt();
@@ -1470,7 +1724,15 @@ Interpreter::run() {
 	// code or a fatal error). Not after Stop: the GUI thread may be blocked in
 	// i->wait() (closing the IDE) and would never answer the update.
 	if (status != R_STOPPING) flushGraphics();
+	if (debugVariablesStale && status != R_STOPPING) {
+		// a fast Run to ended without a stop: show the final values
+		emit(varWinRebuildBegin());
+		watchallvariables();
+		emit(varWinRebuildEnd());
+	}
 	debugMode = 0;
+	debugShowAllVariables = false;
+	debugVariablesStale = false;
 	//qDebug() << "run - before cleanup()";
 	cleanup(); // cleanup the variables, databases, files, stack and everything
 	emit(stopRunFinalized(!isError));
@@ -1500,6 +1762,21 @@ void Interpreter::autoRefresh() {
 	// up (see nextop in execByteCode), so a lone drawing is still shown at once.
 	graphicsPending = true;
 	if (std::chrono::steady_clock::now() - lastGraphicsUpdate >= GRAPHICS_FRAME) waitForGraphics();
+}
+
+bool Interpreter::sleepShowingAnimations(std::chrono::steady_clock::time_point finish) {
+	// PAUSE and FRAMERATE. While a sprite on screen is playing (outside
+	// FASTGRAPHICS), sleep a frame at a time and show it moving between
+	// them, rather than freezing it for the whole wait. Returns false, as
+	// Sleeper does, when a stop cut the wait short.
+	while (sprites.animating() && !fastgraphics && guiState != GUISTATESILENT) {
+		std::chrono::steady_clock::time_point next = lastGraphicsUpdate + GRAPHICS_FRAME;
+		if (next >= finish) break;
+		if (!sleeper->sleepUntil(next)) return false;
+		if (status == R_STOPPING) return false;
+		waitForGraphics();
+	}
+	return sleeper->sleepUntil(finish);
 }
 
 void Interpreter::flushGraphics() {
@@ -1609,8 +1886,10 @@ Interpreter::execByteCode() {
 nextop:
 	if (status == R_STOPPING) return 0;
 
-	// a drawing is waiting to be shown - show it once a frame has passed
-	if (graphicsPending && std::chrono::steady_clock::now() - lastGraphicsUpdate >= GRAPHICS_FRAME) waitForGraphics();
+	// a drawing is waiting to be shown, or an animated sprite is playing on
+	// screen - show it once a frame has passed
+	if ((graphicsPending || (sprites.animating() && !fastgraphics))
+		&& std::chrono::steady_clock::now() - lastGraphicsUpdate >= GRAPHICS_FRAME) waitForGraphics();
 
 	// if errnum is set then handle the last thrown error
 	if (error->pending()) {
@@ -1638,6 +1917,12 @@ nextop:
 			if(stack->height()>trycatchstack->stackSize){
 				stack->drop(stack->height()-trycatchstack->stackSize);
 			}
+			// and drop the return addresses of the calls the error came out of,
+			// or a later RETURN would go back into one of them (and Step Over
+			// would count them as still running)
+			while(callstack->count()>trycatchstack->callstackSize){
+				callstack->drop();
+			}
 			//delete trap
 			trycatchframe *temp_trycatchstack = trycatchstack;
 			trycatchstack=trycatchstack->next;
@@ -1657,6 +1942,9 @@ nextop:
 			// highlight the current line AND die
 			if (error->isFatal()) {
 				if (includeFileNumber==0) emit(goToLine(error->line));
+				// In a Debug run, stay on the error line so the variables can
+				// be inspected; Stop ends the run as before
+				if (debugMode != 0 && status != R_STOPPING) debugWait(true);
 				return -1;
 			}
 		}
@@ -1671,7 +1959,7 @@ nextop:
                 .arg(opname(*op));
 
     if (optype(*op) == OPTYPE_INT) {
-        if ((*op) == OP_CURRLINE) {
+        if ((*op) == OP_CURRLINE || (*op) == OP_RESTORELINE) {
             int includeFileNumber = (long) *(op+1) >> 24;
             int currentLine       = (long) *(op+1) & 0xffffff;
             qDebug() << includeFileNumber << currentLine;
@@ -1822,6 +2110,133 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 							error->q(ERROR_ARRAYORMAPEXPR);
 							delete d;
 							delete temp;
+						}
+					}
+				}
+				break;
+
+				// record fields - i is the variable, i2 the field's symbol.  The
+				// field is read or written where it lives, so a field of an
+				// array element costs no copy of the record around it.
+				case OP_VAR_FGET: {
+					DataElement *f = recordField(variables->getData(i), i2, i);		// DONT RELEASE
+					if (!f) {
+						stack->pushUnassigned();
+					} else if (DataElement::getType(f)==T_UNASSIGNED) {
+						error->q(ERROR_VARNOTASSIGNED,i);
+						stack->pushUnassigned();
+					} else {
+						stack->pushDE(f);
+					}
+				}
+				break;
+
+				case OP_VAR_FSET: {
+					DataElement *e = stack->popDEborrow();		// DO NOT RELEASE
+					DataElement *f = recordField(variables->getData(i), i2, i);		// DONT RELEASE
+					if (f) {
+						f->copy(e);
+						watchvariable(debugMode, i);
+					}
+				}
+				break;
+
+				case OP_ARR_FGET: {
+					// borrowed: both are read before anything is pushed
+					DataElement *col = stack->popDEborrow();		// DO NOT RELEASE
+					DataElement *row = stack->popDEborrow();		// DO NOT RELEASE
+					int r = -1, c = -1;
+					QString key;
+					DataElement *el = recordElement(i, row, col, r, c, key);		// DONT RELEASE
+					DataElement *f = el ? recordField(el, i2, i, r>=0?r+arraybase:-1, c>=0?c+arraybase:-1) : NULL;
+					if (f && DataElement::getType(f)!=T_UNASSIGNED) {
+						stack->pushDE(f);
+					} else {
+						stack->pushUnassigned();
+					}
+				}
+				break;
+
+				case OP_ARR_FSET: {
+					// borrowed: nothing is pushed before the last read of them
+					DataElement *e = stack->popDEborrow();			// DO NOT RELEASE
+					DataElement *col = stack->popDEborrow();		// DO NOT RELEASE
+					DataElement *row = stack->popDEborrow();		// DO NOT RELEASE
+					int r = -1, c = -1;
+					QString key;
+					DataElement *el = recordElement(i, row, col, r, c, key);		// DONT RELEASE
+					DataElement *f = el ? recordField(el, i2, i, r>=0?r+arraybase:-1, c>=0?c+arraybase:-1) : NULL;
+					if (f) {
+						f->copy(e);
+						if (r >= 0) {
+							watchvariable(debugMode, i, r, c);
+						} else {
+							watchvariable(debugMode, i, key);
+						}
+					}
+				}
+				break;
+
+				// a.b.c - i is the variable, i2 its field, the rest of the
+				// path is on the stack.  Read and written in place, like the
+				// single field opcodes above.
+				case OP_VAR_FPGET: {
+					QVector<int> links;
+					popFieldPath(links);
+					DataElement *f = recordFieldPath(variables->getData(i), i2, links, i);		// DONT RELEASE
+					if (f && DataElement::getType(f)!=T_UNASSIGNED) {
+						stack->pushDE(f);
+					} else {
+						stack->pushUnassigned();
+					}
+				}
+				break;
+
+				case OP_VAR_FPSET: {
+					QVector<int> links;
+					popFieldPath(links);
+					DataElement *e = stack->popDEborrow();		// DO NOT RELEASE
+					DataElement *f = recordFieldPath(variables->getData(i), i2, links, i);		// DONT RELEASE
+					if (f) {
+						f->copy(e);
+						watchvariable(debugMode, i);
+					}
+				}
+				break;
+
+				case OP_ARR_FPGET: {
+					QVector<int> links;
+					popFieldPath(links);
+					DataElement *col = stack->popDEborrow();		// DO NOT RELEASE
+					DataElement *row = stack->popDEborrow();		// DO NOT RELEASE
+					int r = -1, c = -1;
+					QString key;
+					DataElement *el = recordElement(i, row, col, r, c, key);		// DONT RELEASE
+					DataElement *f = el ? recordFieldPath(el, i2, links, i, r>=0?r+arraybase:-1, c>=0?c+arraybase:-1) : NULL;
+					if (f && DataElement::getType(f)!=T_UNASSIGNED) {
+						stack->pushDE(f);
+					} else {
+						stack->pushUnassigned();
+					}
+				}
+				break;
+
+				case OP_ARR_FPSET: {
+					QVector<int> links;
+					popFieldPath(links);
+					DataElement *e = stack->popDEborrow();			// DO NOT RELEASE
+					DataElement *col = stack->popDEborrow();		// DO NOT RELEASE
+					DataElement *row = stack->popDEborrow();		// DO NOT RELEASE
+					int r = -1, c = -1;
+					QString key;
+					DataElement *el = recordElement(i, row, col, r, c, key);		// DONT RELEASE
+					DataElement *f = el ? recordFieldPath(el, i2, links, i, r>=0?r+arraybase:-1, c>=0?c+arraybase:-1) : NULL;
+					if (f) {
+						f->copy(e);
+						if (r >= 0) {
+							watchvariable(debugMode, i, r, c);
+						} else {
+							watchvariable(debugMode, i, key);
 						}
 					}
 				}
@@ -2368,20 +2783,49 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 							// do debug for the main program not included parts
 							// edit needs to eventually have tabs for includes and tracing and debugging
 							// would go three dimensional - but not right now
-							emit(seekLine(currentLine));
-							flushGraphics();
-							if ((debugMode==1) || (debugMode==2 && debugBreakPoints->contains(currentLine-1))) {
-								// show step and runto options
-								mydebugmutex->lock();
-								emit(debugNextStep());
-								// wait for button if we are stepping or if we are at a break point
-								waitDebugCond->wait(mydebugmutex);
-								mydebugmutex->unlock();
-							} else {
+							if (debugStopHere()) {
+								// show step and runto options and wait for a button
+								// if we are stepping, at a break point, paused, or
+								// a Step Over / Step Out has finished
+								emit(seekLine(currentLine));
+								debugWait(false);
+							} else if (settingsDebugSpeed > SETTINGSDEBUGSPEEDMIN) {
 								// when debugging to breakpoint slow execution down so that the
 								// trace on the screen keeps caught up
+								emit(seekLine(currentLine));
+								flushGraphics();
 								sleeper->sleepMS(settingsDebugSpeed);
+							} else {
+								// Debug speed at its Fast end: run to the breakpoint at full
+								// speed. Moving the editor's line costs a round trip to the GUI
+								// thread, so do it once a frame rather than on every line -
+								// with a sleep and a move per line a program that computes
+								// before reaching its breakpoint (a fractal, a sort) crawled
+								// at a few hundred lines a second and looked frozen.
+								const auto now = std::chrono::steady_clock::now();
+								if (now - lastDebugTrace >= std::chrono::milliseconds(16)) {
+									lastDebugTrace = now;
+									emit(seekLine(currentLine));
+								}
 							}
+						}
+					}
+				}
+				break;
+
+				case OP_RESTORELINE: {
+					// Back on the calling line after a GOSUB, CALL or function
+					// call returned: the line number is put back for error
+					// messages, but no new line starts, so breakpoints and
+					// Step Over do not stop here. Step does (it shows the call
+					// finishing), and so do Step Over and Step Out once they
+					// have come out of the call they started in.
+					includeFileNumber = i >> 24;
+					currentLine = i & 0xffffff;
+					if (debugMode != 0 && includeFileNumber == 0) {
+						if (debugMode == 1 || (debugMode >= 3 && callstack->count() < debugStopDepth)) {
+							emit(seekLine(currentLine));
+							debugWait(false);
 						}
 					}
 				}
@@ -2389,6 +2833,28 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 
 				case OP_PUSHINT: {
 					stack->pushInt(i);
+				}
+				break;
+
+				case OP_REC_NEW: {
+					// a fresh record of type i - DIM ... AS, REDIM ... AS and T()
+					DataElement d;
+					d.recordNew(i);
+					stack->pushDE(&d);
+				}
+				break;
+
+				case OP_FIELD_GET: {
+					// field i of the record on the stack - the second and later
+					// links of a chain such as world.player.x
+					DataElement *d = stack->popDE();			// RELEASE
+					DataElement *f = recordField(d, i, -1);		// DONT RELEASE
+					if (f && DataElement::getType(f)!=T_UNASSIGNED) {
+						stack->pushDE(f);
+					} else {
+						stack->pushUnassigned();
+					}
+					delete d;
 				}
 				break;
 
@@ -2572,6 +3038,7 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 					temp->catchAddr = wordCode + i;
 					temp->recurseLevel = variables->getrecurse();
 					temp->stackSize = stack->height();
+					temp->callstackSize = callstack->count();
 					temp->next = trycatchstack;
 					trycatchstack = temp;
 				}
@@ -2825,7 +3292,14 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 				break;
 
 				case OP_STRING: {
-					stack->pushQString(stack->popQString());
+					if (stack->peekType() == T_RECORD) {
+						// STRING() of a record is what PRINT shows
+						DataElement *d = stack->popDE();			// RELEASE
+						stack->pushQString(convert->getPrintString(d));
+						delete d;
+					} else {
+						stack->pushQString(stack->popQString());
+					}
 				}
 				break;
 
@@ -2870,7 +3344,14 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 					double val = stack->popDouble();
 					if (val > 0) {
 						flushGraphics();
-						sleeper->sleepSeconds(val);
+						if (sprites.animating() && !fastgraphics) {
+							if (val > 86400.0) val = 86400.0;	// as Sleeper::sleepSeconds
+							sleepShowingAnimations(std::chrono::steady_clock::now() +
+								std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+									std::chrono::duration<double>(val)));
+						} else {
+							sleeper->sleepSeconds(val);
+						}
 					}
 				}
 				break;
@@ -2904,7 +3385,7 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 						// A deadline already past returns at once, which is how a small
 						// overrun is clawed back over the following frames.
 						flushGraphics();
-						sleeper->sleepUntil(frameDeadline);
+						sleepShowingAnimations(frameDeadline);
 						frameDeadline += period;
 					}
 				}
@@ -3659,6 +4140,11 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 					// borrowed: both are read by compare() before anything is pushed
 					DataElement *two = stack->popDEborrow();		// DO NOT RELEASE
 					DataElement *one = stack->popDEborrow();		// DO NOT RELEASE
+					if (DataElement::getType(one)==T_RECORD || DataElement::getType(two)==T_RECORD) {
+						bool same = convert->equal(one,two);
+						stack->pushBool(same);
+						break;
+					}
 					int ans = convert->compare(one,two);
 					stack->pushBool(ans==0);
 				}
@@ -3668,6 +4154,11 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 					// borrowed: both are read by compare() before anything is pushed
 					DataElement *two = stack->popDEborrow();		// DO NOT RELEASE
 					DataElement *one = stack->popDEborrow();		// DO NOT RELEASE
+					if (DataElement::getType(one)==T_RECORD || DataElement::getType(two)==T_RECORD) {
+						bool same = convert->equal(one,two);
+						stack->pushBool(!same);
+						break;
+					}
 					int ans = convert->compare(one,two);
 					stack->pushBool(ans!=0);
 				}
@@ -4280,6 +4771,12 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 								}
 							}
 						stack->pushQString(stuff);
+						}
+						break;
+						case T_RECORD:
+						{
+							error->q(ERROR_RECORDSERIALIZE);
+							stack->pushQString(QString());
 						}
 						break;
 						default:
@@ -4958,7 +5455,23 @@ fprintf(stderr,"in foreach map %d\n", d->map->data.size());
 				case OP_SPRITER:
 				case OP_SPRITES:
 				case OP_SPRITEO:
+				case OP_SPRITEPLAY:
+				case OP_SPRITESTOP:
+				case OP_SPRITESETFRAME:
+				case OP_SPRITEFRAME:
+				case OP_SPRITEFRAMES:
+				case OP_SPRITEPLAYING:
+				case OP_SPRITESPEED:
 					execSpriteOp(opcode);
+					break;
+
+				// GIF recording: the work is done in Interpreter_gif.cpp
+				case OP_GIFBEGIN:
+				case OP_GIFFRAME:
+				case OP_GIFFRAMEDELAY:
+				case OP_GIFEND:
+				case OP_GIFRECORDING:
+					execGifOp(opcode);
 					break;
 
 				// Text output: the work is done in Interpreter_textoutput.cpp

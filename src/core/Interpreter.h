@@ -45,6 +45,7 @@
 #include "FileSecurity.h"
 #include "MediaLoader.h"
 #include "SpriteLayer.h"
+#include "GifRecorder.h"
 
 
 #include <QElapsedTimer>
@@ -156,6 +157,7 @@ struct trycatchframe {
     int *catchAddr;
     int recurseLevel;
     int stackSize;
+    int callstackSize;	// return addresses to drop when the trap is sprung
 };
 
 // structure for the nested for statements
@@ -186,7 +188,13 @@ class Interpreter : public QThread
 	public:
 		Interpreter(QLocale*, GraphicsBuffer*, BasicKeyboard*);
 		~Interpreter();
-		int compileProgram(char *);
+		// sourceFile: the absolute path of the program being compiled ("" for an
+		// unsaved one), which decides how its INCLUDEs are looked for
+		int compileProgram(char *, const QString &sourceFile = QString());
+		// the message for a COMPWARNING_* / COMPERR_* code (errorColumn: for syntax errors)
+		static QString compileWarningText(int warning);
+		static QString compileErrorText(int result, int errorColumn);
+		static QString errorSymbolName();
 		void initialize();
 		bool isRunning();
 		bool isStopped();
@@ -196,8 +204,13 @@ class Interpreter : public QThread
 		void setInputString(QString);	// used to return string vlues from runcontroller (into inputString)
 		void cleanup();
 		void run();
-		int debugMode;					// 0=normal run, 1=step execution, 2=run to breakpoint
+		int debugMode;					// 0=normal run, 1=step execution, 2=run to breakpoint,
+										// 3=step over (stop at a line no deeper than the last stop),
+										// 4=step out (stop at a line shallower than the last stop)
+		int debugCallDepth();			// GOSUB/CALL/function depth at the last debugger stop
 		QList<int> *debugBreakPoints;	// map of line numbers where break points ( pointer to breakpoint list in basicedit)
+		bool debugShowAllVariables;		// set by Pause during a normal Run: fill the variable window at the next stop
+		bool debugVariablesStale;		// assignments went unreported (fast Run to): rebuild the variable window at the next stop
 		int returnInt;					// return value from runcontroller emit
 		QString returnString;			// string return value, for TEXTCHAR
 		QImage returnImage;				// return value from runcontroller emit
@@ -212,6 +225,7 @@ class Interpreter : public QThread
 
 	signals:
 		void debugNextStep();
+		void debugStoppedOnError();
 		void fastGraphics();
 		//void stopRun();
 		void stopRunFinalized(bool);
@@ -238,6 +252,8 @@ class Interpreter : public QThread
 		void varWinAssign(Variables**, int, int, int, int);
 		void varWinAssign(Variables**, int, int, QString);
 		void varWinDropLevel(int);
+		void varWinRebuildBegin();
+		void varWinRebuildEnd();
 		void varWinDimArray(Variables**, int, int, int);
 		void resizeGraphWindow(int, int, qreal);
 		void mainWindowsVisible(int, bool);
@@ -265,6 +281,7 @@ class Interpreter : public QThread
 		void getClipboardString();
 		void setClipboardImage(QImage);
 		void setClipboardString(QString);
+		void offerDownload(QString, QByteArray);	// WASM: a finished GIF the browser saves
 		
 
 	private:
@@ -277,11 +294,16 @@ class Interpreter : public QThread
 		MediaLoader media;
 		// SPRITEDIM's sprites and the layer they are drawn on - see SpriteLayer.h
 		SpriteLayer sprites;
+		// GIFBEGIN's recording - see GifRecorder.h and Interpreter_gif.cpp
+		GifRecorder gif;
+		GifRecorder::Result finishGifRecording();	// GIFEND, and the end of a run that left one open
 		void registerSoundBytes(const QString &id, QByteArray *bytes);
 		//int optype(int op);
 		QString opname(int);
 		void waitForGraphics();		// push the screen to the GUI now and wait for it (REFRESH)
 		void autoRefresh();			// a drawing statement outside FASTGRAPHICS changed the screen
+		// PAUSE/FRAMERATE: sleep until finish, showing playing sprites meanwhile
+		bool sleepShowingAnimations(std::chrono::steady_clock::time_point finish);
 		void flushGraphics();		// push the screen out if a drawing is still waiting to be shown
 		void printError();
 		void netSockClose(int);
@@ -321,6 +343,7 @@ class Interpreter : public QThread
 		// made drawing several times slower than the screen could show it.
 		bool graphicsPending;
 		std::chrono::steady_clock::time_point lastGraphicsUpdate;
+		std::chrono::steady_clock::time_point lastDebugTrace;	// last editor line move while running to a breakpoint at full speed
 		QString inputString;       // input string from user
 		int inputType;				// data type to convert the input into
 		double double_random_max;
@@ -333,6 +356,25 @@ class Interpreter : public QThread
 		void watchvariable(bool, int, int, int);
 		void watchvariable(bool, int, QString);
 		void watchdecurse(bool);
+		// the field of a record for the field opcodes, or NULL with the
+		// error queued; var, x and y only name the culprit in the message
+		DataElement *recordField(DataElement *rec, int field, int var, int x = -1, int y = -1);
+		// the element of an array or map the ARR_F opcodes address, or NULL
+		// with the error queued; r and c come back for the watch window
+		DataElement *recordElement(int var, DataElement *row, DataElement *col, int &r, int &c, QString &key);
+		// pop the links of a field path (count on top) for the FP opcodes
+		void popFieldPath(QVector<int> &links);
+		// rec.field then down the links: the field itself, or NULL with the
+		// error queued
+		DataElement *recordFieldPath(DataElement *rec, int field, const QVector<int> &links, int var, int x = -1, int y = -1);
+		void watchallvariables();
+		bool skipWatch();
+		void debugWait(bool);
+		bool debugStopHere();
+		// call depth (callstack->count(): GOSUB, CALL, functions, error
+		// handlers) when the debugger last stopped - Step Over and Step Out
+		// measure against it
+		int debugStopDepth;
 
 		// MAT ADD/SUB/MUL/TRN/INV - matrix arithmetic straight over the array
 		// storage.  See the block comment above it in Interpreter.cpp for how
@@ -344,6 +386,7 @@ class Interpreter : public QThread
 		void execSoundOp(int opcode);
 		void execGraphicsOp(int opcode);
 		void execSpriteOp(int opcode);
+		void execGifOp(int opcode);
 		void execTextOutputOp(int opcode);
 		void execDatabaseOp(int opcode);
 		void execNetworkOp(int opcode);

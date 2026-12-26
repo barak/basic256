@@ -58,11 +58,14 @@ set -euo pipefail
         cp $GLIB/libgstpbutils-1.0.so.*       Basic256/lib/ || true
         mkdir -p Basic256/gstreamer-1.0
         GSTPLUG="/usr/lib/x86_64-linux-gnu/gstreamer-1.0"
+        # Not libgstlibav: it links the system's FFmpeg 4.4, which would be
+        # bundled with all its codecs and a second ICU (about 150 MB). Qt
+        # Multimedia plays through its own FFmpeg (libffmpegmediaplugin.so).
         for p in libgstautodetect libgstaudioconvert libgstaudioresample \
           libgstplayback libgstalsa libgstpulseaudio libgstpipewire \
           libgstvolume libgstcoreelements \
           libgstwavparse libgstaudioparsers libgstmpegaudioparse \
-          libgstmpg123 libgstlibav libgstogg libgstvorbis libgstisomp4; do
+          libgstmpg123 libgstogg libgstvorbis libgstisomp4; do
           cp "$GSTPLUG/${p}.so" Basic256/gstreamer-1.0/ 2>/dev/null || true
         done
 
@@ -90,6 +93,13 @@ set -euo pipefail
           -bundle-non-qt-libs \
           -extra-plugins=texttospeech,multimedia,imageformats \
           --appimage-extract-and-run
+
+        # IMGLOAD and SPRITELOAD read GIFs through Qt's gif plugin. The CI
+        # TestSuite runs the unpackaged build, which finds Qt's own plugins,
+        # so a package without it would only fail on a user's machine
+        if [ ! -f Basic256/plugins/imageformats/libqgif.so ]; then
+          echo "ERROR: plugins/imageformats/libqgif.so is missing from the package"; exit 1
+        fi
 
         # Ensure the binary actually lives in Basic256/ alongside the libraries
         if [ ! -f "Basic256/basic256" ] && [ -f "build/basic256" ]; then

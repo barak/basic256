@@ -125,6 +125,14 @@ Please check your printer settings.</source>
         <source>File permissions problem or file open by another process.</source>
         <translation>फ़ाइल अनुमति की समस्या है या फ़ाइल किसी दूसरी प्रक्रिया ने खोल रखी है।</translation>
     </message>
+    <message>
+        <source>Error: </source>
+        <translation>त्रुटि: </translation>
+    </message>
+    <message>
+        <source>Warning: </source>
+        <translation>चेतावनी: </translation>
+    </message>
 </context>
 <context>
     <name>Error</name>
@@ -676,6 +684,82 @@ Please check your printer settings.</source>
         <source>User thrown error number</source>
         <translation>उपयोगकर्ता द्वारा फेंकी गई त्रुटि संख्या</translation>
     </message>
+    <message>
+        <source>Variable %VARNAME% is not a record</source>
+        <translation>चर %VARNAME% रिकॉर्ड नहीं है</translation>
+    </message>
+    <message>
+        <source>Value is not a record</source>
+        <translation>मान रिकॉर्ड नहीं है</translation>
+    </message>
+    <message>
+        <source>Record of type %1 has no field %2</source>
+        <translation>%1 प्रकार के रिकॉर्ड में %2 नाम का कोई फ़ील्ड नहीं है</translation>
+    </message>
+    <message>
+        <source>Records can only be compared with = and &lt;&gt;, and cannot be used in arithmetic or turned into text</source>
+        <translation>रिकॉर्ड की तुलना केवल = और &lt;&gt; से की जा सकती है, और उन्हें न गणना में उपयोग किया जा सकता है, न टेक्स्ट में बदला जा सकता है</translation>
+    </message>
+    <message>
+        <source>Records cannot be serialized yet</source>
+        <translation>रिकॉर्ड को अभी सीरियलाइज़ नहीं किया जा सकता</translation>
+    </message>
+    <message>
+        <source>Image format not supported by this installation</source>
+        <translation>इस इंस्टॉलेशन में यह इमेज फ़ॉर्मेट समर्थित नहीं है</translation>
+    </message>
+    <message>
+        <source>Animated image is too large to load (its frames need more than 256 MB)</source>
+        <translation>एनिमेटेड इमेज लोड करने के लिए बहुत बड़ी है (इसके फ़्रेम को 256 MB से अधिक चाहिए)</translation>
+    </message>
+    <message>
+        <source>Sprite frame number out of range</source>
+        <translation>स्प्राइट फ़्रेम संख्या सीमा से बाहर है</translation>
+    </message>
+    <message>
+        <source>SPRITEPLAY loops must be -1 or more and its mode 0, 1 or 2</source>
+        <translation>SPRITEPLAY के लूप -1 या अधिक होने चाहिए और उसका मोड 0, 1 या 2</translation>
+    </message>
+    <message>
+        <source>Sprite speed must be greater than zero</source>
+        <translation>स्प्राइट की गति शून्य से अधिक होनी चाहिए</translation>
+    </message>
+    <message>
+        <source>No GIF recording is open (GIFBEGIN starts one)</source>
+        <translation>कोई GIF रिकॉर्डिंग खुली नहीं है (GIFBEGIN एक शुरू करता है)</translation>
+    </message>
+    <message>
+        <source>A GIF recording is already open (GIFEND finishes it)</source>
+        <translation>एक GIF रिकॉर्डिंग पहले से खुली है (GIFEND उसे पूरा करता है)</translation>
+    </message>
+    <message>
+        <source>GIF delay must be from 1 to 65535 hundredths of a second</source>
+        <translation>GIF की देरी सेकंड के 1 से 65535 सौवें भाग तक होनी चाहिए</translation>
+    </message>
+    <message>
+        <source>GIF loops must be from 0 to 65535</source>
+        <translation>GIF के लूप 0 से 65535 तक होने चाहिए</translation>
+    </message>
+    <message>
+        <source>Unable to create the GIF file</source>
+        <translation>GIF फ़ाइल बनाई नहीं जा सकी</translation>
+    </message>
+    <message>
+        <source>Unable to write the GIF file</source>
+        <translation>GIF फ़ाइल लिखी नहीं जा सकी</translation>
+    </message>
+    <message>
+        <source>Graphics size changed during GIF recording</source>
+        <translation>GIF रिकॉर्डिंग के दौरान ग्राफ़िक्स का आकार बदल गया</translation>
+    </message>
+    <message>
+        <source>A GIF recording can hold at most 3000 frames</source>
+        <translation>एक GIF रिकॉर्डिंग में अधिकतम 3000 फ़्रेम हो सकते हैं</translation>
+    </message>
+    <message>
+        <source>GIF recording has no frames (GIFFRAME adds one)</source>
+        <translation>GIF रिकॉर्डिंग में कोई फ़्रेम नहीं है (GIFFRAME एक जोड़ता है)</translation>
+    </message>
 </context>
 <context>
     <name>Interpreter</name>
@@ -941,6 +1025,70 @@ Please check your printer settings.</source>
         <source>save an image to</source>
         <translation>छवि सहेजना</translation>
     </message>
+    <message>
+        <source>No TYPE declares a field named %1</source>
+        <translation>किसी भी TYPE में %1 नाम का फ़ील्ड घोषित नहीं है</translation>
+    </message>
+    <message>
+        <source>%1 is not a TYPE declared before this line</source>
+        <translation>%1 इस पंक्ति से पहले घोषित कोई TYPE नहीं है</translation>
+    </message>
+    <message>
+        <source>TYPE must be declared on its own, outside any FUNCTION, SUBROUTINE, IF or loop</source>
+        <translation>TYPE को अलग से घोषित करना होगा, किसी भी FUNCTION, SUBROUTINE, IF या लूप के बाहर</translation>
+    </message>
+    <message>
+        <source>The name %1 is already used by a TYPE, FUNCTION, SUBROUTINE or label</source>
+        <translation>%1 नाम पहले से किसी TYPE, FUNCTION, SUBROUTINE या लेबल का है</translation>
+    </message>
+    <message>
+        <source>Field %1 is declared twice in this TYPE</source>
+        <translation>इस TYPE में फ़ील्ड %1 दो बार घोषित है</translation>
+    </message>
+    <message>
+        <source>TYPE %1 has no fields</source>
+        <translation>TYPE %1 में कोई फ़ील्ड नहीं है</translation>
+    </message>
+    <message>
+        <source>Only field names, separated by commas, can be written inside a TYPE</source>
+        <translation>TYPE के अंदर केवल फ़ील्ड के नाम लिखे जा सकते हैं, अल्पविराम से अलग करके</translation>
+    </message>
+    <message>
+        <source>Assign to a nested field by copying the inner record out, changing it and assigning it back</source>
+        <translation>अंदर के रिकॉर्ड का फ़ील्ड बदलने के लिए अंदर का रिकॉर्ड बाहर कॉपी करें, उसे बदलें और फिर वापस असाइन करें</translation>
+    </message>
+    <message>
+        <source>TYPE without matching END TYPE statement</source>
+        <translation>मेल खाते END TYPE स्टेटमेंट के बिना TYPE</translation>
+    </message>
+    <message>
+        <source>END TYPE without matching TYPE</source>
+        <translation>मेल खाते TYPE के बिना END TYPE</translation>
+    </message>
+    <message>
+        <source>Record constructors take no arguments in this version</source>
+        <translation>इस संस्करण में रिकॉर्ड कंस्ट्रक्टर कोई आर्ग्युमेंट नहीं लेते</translation>
+    </message>
+    <message>
+        <source>ELSEIF without matching IF</source>
+        <translation>मेल खाते IF के बिना ELSEIF</translation>
+    </message>
+    <message>
+        <source>ELSEIF after ELSE in the same IF</source>
+        <translation>उसी IF में ELSE के बाद ELSEIF</translation>
+    </message>
+    <message>
+        <source>ELSEIF can only follow an IF that has THEN at the end of the line</source>
+        <translation>ELSEIF केवल ऐसे IF के बाद आ सकता है जिसकी पंक्ति THEN पर समाप्त होती है</translation>
+    </message>
+    <message>
+        <source>The letter case of the include file name differs from the file on disk; this program will fail on Linux, Raspberry Pi and in the browser</source>
+        <translation>शामिल की गई फ़ाइल के नाम में बड़े-छोटे अक्षर डिस्क पर रखी फ़ाइल से अलग हैं; यह प्रोग्राम Linux, Raspberry Pi और ब्राउज़र में नहीं चलेगा</translation>
+    </message>
+    <message>
+        <source>The GIF file %1 could not be written.</source>
+        <translation>GIF फ़ाइल %1 लिखी नहीं जा सकी।</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -973,6 +1121,10 @@ Please check your printer settings.</source>
         <translation>डीबग में चल रहा है</translation>
     </message>
     <message>
+        <source>Stopped on error - press Stop to end the run</source>
+        <translation>त्रुटि पर रुका - रन समाप्त करने के लिए रोकें दबाएँ</translation>
+    </message>
+    <message>
         <source>Program modifications have not been saved.</source>
         <translation>प्रोग्राम में किए गए बदलाव सहेजे नहीं गए हैं।</translation>
     </message>
@@ -987,6 +1139,110 @@ Please check your printer settings.</source>
     <message>
         <source>Choose an example program:</source>
         <translation>एक उदाहरण प्रोग्राम चुनें:</translation>
+    </message>
+    <message>
+        <source>Open Project</source>
+        <translation>प्रोजेक्ट खोलें</translation>
+    </message>
+    <message>
+        <source>WARNING</source>
+        <translation>चेतावनी</translation>
+    </message>
+    <message>
+        <source>(missing)</source>
+        <translation>(नहीं मिला)</translation>
+    </message>
+    <message>
+        <source>BASIC-256 project</source>
+        <translation>BASIC-256 प्रोजेक्ट</translation>
+    </message>
+    <message>
+        <source>Save Project</source>
+        <translation>प्रोजेक्ट सहेजें</translation>
+    </message>
+    <message>
+        <source>Some of the project could not be saved:</source>
+        <translation>प्रोजेक्ट का कुछ हिस्सा सहेजा नहीं जा सका:</translation>
+    </message>
+    <message>
+        <source>Close Project</source>
+        <translation>प्रोजेक्ट बंद करें</translation>
+    </message>
+    <message>
+        <source>These files of the project &apos;%1&apos; have unsaved changes:</source>
+        <translation>प्रोजेक्ट &apos;%1&apos; की इन फ़ाइलों में बिना सहेजे बदलाव हैं:</translation>
+    </message>
+    <message>
+        <source>Set as Project Main File</source>
+        <translation>प्रोजेक्ट की मुख्य फ़ाइल बनाएँ</translation>
+    </message>
+    <message>
+        <source>project.json has unsaved changes in a tab. Save or close project.json first.</source>
+        <translation>project.json में एक टैब में बिना सहेजे बदलाव हैं। पहले project.json सहेजें या बंद करें।</translation>
+    </message>
+    <message>
+        <source>%1 is now the project&apos;s main file.</source>
+        <translation>%1 अब प्रोजेक्ट की मुख्य फ़ाइल है।</translation>
+    </message>
+    <message>
+        <source>Run</source>
+        <translation>चलाएँ</translation>
+    </message>
+    <message>
+        <source>The project&apos;s main file &apos;%1&apos; was not found. Choose a new main file?</source>
+        <translation>प्रोजेक्ट की मुख्य फ़ाइल &apos;%1&apos; नहीं मिली। नई मुख्य फ़ाइल चुनें?</translation>
+    </message>
+    <message>
+        <source>Choose the project&apos;s main file</source>
+        <translation>प्रोजेक्ट की मुख्य फ़ाइल चुनें</translation>
+    </message>
+    <message>
+        <source>BASIC-256 file </source>
+        <translation>BASIC-256 फ़ाइल </translation>
+    </message>
+    <message>
+        <source>The main file must be a .kbs file inside the project folder.</source>
+        <translation>मुख्य फ़ाइल प्रोजेक्ट फ़ोल्डर के भीतर की .kbs फ़ाइल होनी चाहिए।</translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation>प्रोजेक्ट</translation>
+    </message>
+    <message>
+        <source>project.json has a problem: %1</source>
+        <translation>project.json में एक समस्या है: %1</translation>
+    </message>
+    <message>
+        <source>The previous settings stay in use until it is fixed.</source>
+        <translation>इसके ठीक होने तक पिछली सेटिंग्स ही उपयोग में रहेंगी।</translation>
+    </message>
+    <message>
+        <source>Set as Main File</source>
+        <translation>मुख्य फ़ाइल बनाएँ</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <source>Unsaved Changes</source>
+        <translation>बिना सहेजे बदलाव</translation>
+    </message>
+    <message>
+        <source>These files have unsaved changes:</source>
+        <translation>इन फ़ाइलों में बिना सहेजे बदलाव हैं:</translation>
+    </message>
+    <message>
+        <source>%1 could not be saved, so nothing was changed.</source>
+        <translation>%1 सहेजा नहीं जा सका, इसलिए कुछ नहीं बदला गया।</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>नाम बदलें</translation>
+    </message>
+    <message>
+        <source>project.json still names the old main file, %1. Use Set as Main File to choose it again.</source>
+        <translation>project.json में अभी भी पुरानी मुख्य फ़ाइल %1 का नाम है। उसे फिर से चुनने के लिए &quot;मुख्य फ़ाइल बनाएँ&quot; का उपयोग करें।</translation>
     </message>
 </context>
 <context>
@@ -1387,6 +1643,26 @@ Please check your printer settings.</source>
         <source>Do you really want to delete persistent settings for all programs?</source>
         <translation>क्या आप सच में सभी प्रोग्रामों की स्थायी सेटिंग हटाना चाहते हैं?</translation>
     </message>
+    <message>
+        <source>Editor</source>
+        <translation>संपादक</translation>
+    </message>
+    <message>
+        <source>Show the completion list while typing (Ctrl+Space shows it any time)</source>
+        <translation>टाइप करते समय पूर्णता सूची दिखाएँ (Ctrl+Space इसे कभी भी दिखाता है)</translation>
+    </message>
+    <message>
+        <source>Show parameter hints and tips under the mouse (Ctrl+Shift+Space shows a hint any time)</source>
+        <translation>पैरामीटर संकेत और माउस के नीचे सुझाव दिखाएँ (Ctrl+Shift+Space कभी भी संकेत दिखाता है)</translation>
+    </message>
+    <message>
+        <source>Check the program while typing and underline its errors</source>
+        <translation>टाइप करते समय प्रोग्राम जाँचें और उसकी त्रुटियों को रेखांकित करें</translation>
+    </message>
+    <message>
+        <source>Save project files automatically before Run</source>
+        <translation>चलाने से पहले प्रोजेक्ट फ़ाइलें अपने आप सहेजें</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -1717,6 +1993,14 @@ Please check your printer settings.</source>
         <translation>एक कदम(&amp;T)</translation>
     </message>
     <message>
+        <source>Step &amp;Over</source>
+        <translation>स्टेप ओवर(&amp;O)</translation>
+    </message>
+    <message>
+        <source>Step O&amp;ut</source>
+        <translation>स्टेप आउट(&amp;U)</translation>
+    </message>
+    <message>
         <source>Run &amp;to</source>
         <translation>यहाँ तक चलाएँ(&amp;T)</translation>
     </message>
@@ -1727,6 +2011,10 @@ Please check your printer settings.</source>
     <message>
         <source>&amp;Clear all breakpoints</source>
         <translation>सभी ब्रेकपॉइंट हटाएँ(&amp;C)</translation>
+    </message>
+    <message>
+        <source>&amp;Pause</source>
+        <translation>विराम(&amp;P)</translation>
     </message>
     <message>
         <source>&amp;Window</source>
@@ -1787,6 +2075,10 @@ Please check your printer settings.</source>
     <message>
         <source>Please see the CONTRIBUTORS file for a list of developers and translators for this project.</source>
         <translation>इस प्रोजेक्ट के डेवलपरों और अनुवादकों की सूची के लिए कृपया CONTRIBUTORS फ़ाइल देखें।</translation>
+    </message>
+    <message>
+        <source>Animated GIFs are written with msf_gif by Miles Fogle, under the MIT licence or in the public domain.</source>
+        <translation>एनिमेटेड GIF, Miles Fogle की msf_gif से लिखे जाते हैं, जो MIT लाइसेंस के तहत या सार्वजनिक डोमेन में है।</translation>
     </message>
     <message>
         <source>This program is free software under the GNU General Public License, either version 3 of the License, or (at your option) any later version. You should have received a copy of the license along with this program; if not, see &lt;a href=&quot;https://www.gnu.org/licenses/&quot;&gt;https://www.gnu.org/licenses/&lt;/a&gt;.</source>
@@ -1876,6 +2168,46 @@ Please check your printer settings.</source>
         <source>Do you really want to discard your changes?</source>
         <translation>क्या आप सच में अपने बदलाव छोड़ना चाहते हैं?</translation>
     </message>
+    <message>
+        <source>BASIC file &lt;name.kbs&gt;, or a project folder / project.json</source>
+        <translation>BASIC फ़ाइल &lt;name.kbs&gt;, या एक प्रोजेक्ट फ़ोल्डर / project.json</translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation>प्रोजेक्ट</translation>
+    </message>
+    <message>
+        <source>New Pro&amp;ject...</source>
+        <translation>नया प्रोजेक्ट(&amp;J)...</translation>
+    </message>
+    <message>
+        <source>Open Projec&amp;t...</source>
+        <translation>प्रोजेक्ट खोलें(&amp;T)...</translation>
+    </message>
+    <message>
+        <source>Re&amp;cent Projects</source>
+        <translation>हाल के प्रोजेक्ट(&amp;C)</translation>
+    </message>
+    <message>
+        <source>Sa&amp;ve Project</source>
+        <translation>प्रोजेक्ट सहेजें(&amp;V)</translation>
+    </message>
+    <message>
+        <source>C&amp;lose Project</source>
+        <translation>प्रोजेक्ट बंद करें(&amp;L)</translation>
+    </message>
+    <message>
+        <source>Set as Project &amp;Main File</source>
+        <translation>प्रोजेक्ट की मुख्य फ़ाइल बनाएँ(&amp;M)</translation>
+    </message>
+    <message>
+        <source>&amp;Project Window</source>
+        <translation>प्रोजेक्ट विंडो(&amp;P)</translation>
+    </message>
+    <message>
+        <source>Run Current &amp;File</source>
+        <translation>वर्तमान फ़ाइल चलाएँ(&amp;F)</translation>
+    </message>
 </context>
 <context>
     <name>ReplaceWin</name>
@@ -1927,6 +2259,10 @@ Please check your printer settings.</source>
 <context>
     <name>RunController</name>
     <message>
+        <source>Pausing...</source>
+        <translation>रोका जा रहा है...</translation>
+    </message>
+    <message>
         <source>BASIC-256 Advanced Preferences and Settings</source>
         <translation>BASIC-256 उन्नत वरीयताएँ और सेटिंग</translation>
     </message>
@@ -1965,6 +2301,18 @@ Please check your printer settings.</source>
     <message>
         <source>Do you want to allow a SYSTEM command?</source>
         <translation>क्या आप SYSTEM कमांड की अनुमति देना चाहते हैं?</translation>
+    </message>
+    <message>
+        <source>Unable to read the project&apos;s main file &apos;%1&apos;</source>
+        <translation>प्रोजेक्ट की मुख्य फ़ाइल &apos;%1&apos; पढ़ी नहीं जा सकी</translation>
+    </message>
+    <message>
+        <source>COMPILE ERROR</source>
+        <translation>कंपाइल त्रुटि</translation>
+    </message>
+    <message>
+        <source>Note: unsaved changes in %1 are not used by this run.</source>
+        <translation>ध्यान दें: %1 के बिना सहेजे बदलाव इस रन में उपयोग नहीं होते।</translation>
     </message>
 </context>
 <context>
@@ -2025,6 +2373,10 @@ Please check your printer settings.</source>
         <translation>प्रकार: ऐरे</translation>
     </message>
     <message>
+        <source>... %1 more not shown</source>
+        <translation>... %1 और नहीं दिखाए गए</translation>
+    </message>
+    <message>
         <source>Type: Reference</source>
         <translation>प्रकार: संदर्भ</translation>
     </message>
@@ -2035,6 +2387,746 @@ Please check your printer settings.</source>
     <message>
         <source>?</source>
         <translation>?</translation>
+    </message>
+    <message>
+        <source>Type: Record</source>
+        <translation>प्रकार: रिकॉर्ड</translation>
+    </message>
+</context>
+<context>
+    <name>CodeCompletion</name>
+    <message>
+        <source>statement</source>
+        <translation>स्टेटमेंट</translation>
+    </message>
+    <message>
+        <source>function</source>
+        <translation>फ़ंक्शन</translation>
+    </message>
+    <message>
+        <source>constant</source>
+        <translation>स्थिरांक</translation>
+    </message>
+    <message>
+        <source>operator</source>
+        <translation>ऑपरेटर</translation>
+    </message>
+    <message>
+        <source>keyword</source>
+        <translation>कीवर्ड</translation>
+    </message>
+    <message>
+        <source>template</source>
+        <translation>टेम्पलेट</translation>
+    </message>
+    <message>
+        <source>label</source>
+        <translation>लेबल</translation>
+    </message>
+    <message>
+        <source>subroutine</source>
+        <translation>सबरूटीन</translation>
+    </message>
+    <message>
+        <source>variable</source>
+        <translation>चर</translation>
+    </message>
+    <message>
+        <source>array</source>
+        <translation>ऐरे</translation>
+    </message>
+    <message>
+        <source>global %1</source>
+        <translation>ग्लोबल %1</translation>
+    </message>
+    <message>
+        <source>record type</source>
+        <translation>रिकॉर्ड प्रकार</translation>
+    </message>
+    <message>
+        <source>field of %1</source>
+        <translation>%1 का फ़ील्ड</translation>
+    </message>
+    <message>
+        <source>array of %1</source>
+        <translation>%1 का ऐरे</translation>
+    </message>
+</context>
+<context>
+    <name>CodeHints</name>
+    <message>
+        <source>statement</source>
+        <translation>स्टेटमेंट</translation>
+    </message>
+    <message>
+        <source>function</source>
+        <translation>फ़ंक्शन</translation>
+    </message>
+    <message>
+        <source>constant</source>
+        <translation>स्थिरांक</translation>
+    </message>
+    <message>
+        <source>operator</source>
+        <translation>ऑपरेटर</translation>
+    </message>
+    <message>
+        <source>keyword</source>
+        <translation>कीवर्ड</translation>
+    </message>
+    <message>
+        <source>variable</source>
+        <translation>चर</translation>
+    </message>
+    <message>
+        <source>array</source>
+        <translation>ऐरे</translation>
+    </message>
+    <message>
+        <source>global %1</source>
+        <translation>ग्लोबल %1</translation>
+    </message>
+    <message>
+        <source>%1 of %2</source>
+        <translation>%2 का %1</translation>
+    </message>
+    <message>
+        <source>%1, line %2</source>
+        <translation>%1, पंक्ति %2</translation>
+    </message>
+    <message>
+        <source>line %1</source>
+        <translation>पंक्ति %1</translation>
+    </message>
+    <message>
+        <source>function, %1</source>
+        <translation>फ़ंक्शन, %1</translation>
+    </message>
+    <message>
+        <source>subroutine, %1</source>
+        <translation>सबरूटीन, %1</translation>
+    </message>
+    <message>
+        <source>label, %1</source>
+        <translation>लेबल, %1</translation>
+    </message>
+    <message>
+        <source>first used on %1</source>
+        <translation>पहली बार उपयोग: %1</translation>
+    </message>
+    <message>
+        <source>field of %1</source>
+        <translation>%1 का फ़ील्ड</translation>
+    </message>
+    <message>
+        <source>record type, %1</source>
+        <translation>रिकॉर्ड प्रकार, %1</translation>
+    </message>
+    <message>
+        <source>array of %1</source>
+        <translation>%1 का ऐरे</translation>
+    </message>
+    <message>
+        <source>record of type %1</source>
+        <translation>%1 प्रकार का रिकॉर्ड</translation>
+    </message>
+</context>
+<context>
+    <name>CodeDiagnostics</name>
+    <message>
+        <source>%1 arguments</source>
+        <translation>%1 आर्ग्युमेंट</translation>
+    </message>
+    <message>
+        <source>1 argument</source>
+        <translation>1 आर्ग्युमेंट</translation>
+    </message>
+    <message>
+        <source>%1 takes %2, not %3</source>
+        <translation>%1 को %2 चाहिए, %3 नहीं</translation>
+    </message>
+    <message>
+        <source>%1 is a function: use its value in an expression instead of CALL</source>
+        <translation>%1 एक फ़ंक्शन है: CALL के बजाय इसके मान को किसी एक्सप्रेशन में उपयोग करें</translation>
+    </message>
+    <message>
+        <source>%1 is a subroutine: run it with CALL %1(...)</source>
+        <translation>%1 एक सबरूटीन है: इसे CALL %1(...) से चलाएँ</translation>
+    </message>
+    <message>
+        <source>In included file &apos;%1&apos;, line %2: %3</source>
+        <translation>शामिल की गई फ़ाइल &apos;%1&apos;, पंक्ति %2: %3</translation>
+    </message>
+    <message>
+        <source>There is no function called %1</source>
+        <translation>%1 नाम का कोई फ़ंक्शन नहीं है</translation>
+    </message>
+    <message>
+        <source>There is no label called %1</source>
+        <translation>%1 नाम का कोई लेबल नहीं है</translation>
+    </message>
+    <message>
+        <source>There is no label or subroutine called %1</source>
+        <translation>%1 नाम का कोई लेबल या सबरूटीन नहीं है</translation>
+    </message>
+    <message>
+        <source>There is no subroutine called %1</source>
+        <translation>%1 नाम का कोई सबरूटीन नहीं है</translation>
+    </message>
+    <message>
+        <source>%1 comes from %2: add INCLUDE &quot;%2&quot;</source>
+        <translation>%1, %2 से आता है: INCLUDE &quot;%2&quot; जोड़ें</translation>
+    </message>
+</context>
+<context>
+    <name>CodeHinter</name>
+    <message>
+        <source>Error:</source>
+        <translation>त्रुटि:</translation>
+    </message>
+    <message>
+        <source>Warning:</source>
+        <translation>चेतावनी:</translation>
+    </message>
+</context>
+<context>
+    <name>AssetPreview</name>
+    <message>
+        <source>Picture</source>
+        <translation>चित्र</translation>
+    </message>
+    <message>
+        <source>Copy Path</source>
+        <translation>पथ कॉपी करें</translation>
+    </message>
+    <message>
+        <source>Insert Path at Cursor</source>
+        <translation>कर्सर पर पथ डालें</translation>
+    </message>
+    <message>
+        <source>This picture could not be read: %1</source>
+        <translation>यह चित्र पढ़ा नहीं जा सका: %1</translation>
+    </message>
+</context>
+<context>
+    <name>BasicProject</name>
+    <message>
+        <source>&apos;%1&apos; is not a BASIC-256 project (it has no %2).</source>
+        <translation>&apos;%1&apos; BASIC-256 प्रोजेक्ट नहीं है (इसमें %2 नहीं है)।</translation>
+    </message>
+    <message>
+        <source>Unable to read %1.</source>
+        <translation>%1 पढ़ा नहीं जा सकता।</translation>
+    </message>
+    <message>
+        <source>project.json is not valid JSON: %1 at character %2.</source>
+        <translation>project.json मान्य JSON नहीं है: अक्षर %2 पर %1।</translation>
+    </message>
+    <message>
+        <source>project.json is not valid: it must hold a JSON object.</source>
+        <translation>project.json मान्य नहीं है: इसमें एक JSON ऑब्जेक्ट होना चाहिए।</translation>
+    </message>
+    <message>
+        <source>project.json is not a BASIC-256 project file: &quot;format&quot; must be &quot;%1&quot;.</source>
+        <translation>project.json BASIC-256 प्रोजेक्ट फ़ाइल नहीं है: &quot;format&quot; का मान &quot;%1&quot; होना चाहिए।</translation>
+    </message>
+    <message>
+        <source>project.json is not valid: &quot;formatVersion&quot; must be a whole number of 1 or more.</source>
+        <translation>project.json मान्य नहीं है: &quot;formatVersion&quot; 1 या उससे बड़ी पूर्ण संख्या होनी चाहिए।</translation>
+    </message>
+    <message>
+        <source>This project was made with a newer version of BASIC-256 (project format %1).</source>
+        <translation>यह प्रोजेक्ट BASIC-256 के नए संस्करण से बनाया गया था (प्रोजेक्ट फ़ॉर्मेट %1)।</translation>
+    </message>
+    <message>
+        <source>project.json is not valid: &quot;main&quot; must name the program to run.</source>
+        <translation>project.json मान्य नहीं है: &quot;main&quot; में चलाए जाने वाले प्रोग्राम का नाम होना चाहिए।</translation>
+    </message>
+    <message>
+        <source>project.json is not valid: the main file &apos;%1&apos; must be a path inside the project folder, written with &apos;/&apos;.</source>
+        <translation>project.json मान्य नहीं है: मुख्य फ़ाइल &apos;%1&apos; प्रोजेक्ट फ़ोल्डर के भीतर का पथ होनी चाहिए, &apos;/&apos; से लिखा हुआ।</translation>
+    </message>
+    <message>
+        <source>The project&apos;s main file &apos;%1&apos; was not found.</source>
+        <translation>प्रोजेक्ट की मुख्य फ़ाइल &apos;%1&apos; नहीं मिली।</translation>
+    </message>
+    <message>
+        <source>The project&apos;s main file &apos;%1&apos; is not a file.</source>
+        <translation>प्रोजेक्ट की मुख्य फ़ाइल &apos;%1&apos; फ़ाइल नहीं है।</translation>
+    </message>
+    <message>
+        <source>The project&apos;s main file &apos;%1&apos; does not end in .kbs.</source>
+        <translation>प्रोजेक्ट की मुख्य फ़ाइल &apos;%1&apos; के अंत में .kbs नहीं है।</translation>
+    </message>
+    <message>
+        <source>project.json is not valid: &quot;folders&quot; must be a JSON object.</source>
+        <translation>project.json मान्य नहीं है: &quot;folders&quot; एक JSON ऑब्जेक्ट होना चाहिए।</translation>
+    </message>
+    <message>
+        <source>project.json is not valid: folders.%1 must be a path inside the project folder, written with &apos;/&apos;.</source>
+        <translation>project.json मान्य नहीं है: folders.%1 प्रोजेक्ट फ़ोल्डर के भीतर का पथ होना चाहिए, &apos;/&apos; से लिखा हुआ।</translation>
+    </message>
+    <message>
+        <source>The project&apos;s minVersion &apos;%1&apos; is not a version number like 2.4.0.</source>
+        <translation>प्रोजेक्ट का minVersion &apos;%1&apos; 2.4.0 जैसी संस्करण संख्या नहीं है।</translation>
+    </message>
+    <message>
+        <source>This project needs BASIC-256 %1 or newer; some of it may not work in this version.</source>
+        <translation>इस प्रोजेक्ट को BASIC-256 %1 या नया चाहिए; इसका कुछ हिस्सा इस संस्करण में शायद काम न करे।</translation>
+    </message>
+    <message>
+        <source>Unable to save %1: %2</source>
+        <translation>%1 सहेजा नहीं जा सकता: %2</translation>
+    </message>
+    <message>
+        <source>Type a name for the project.</source>
+        <translation>प्रोजेक्ट का नाम लिखें।</translation>
+    </message>
+    <message>
+        <source>The name can be at most 64 characters long.</source>
+        <translation>नाम अधिकतम 64 अक्षरों का हो सकता है।</translation>
+    </message>
+    <message>
+        <source>The name cannot start or end with a space.</source>
+        <translation>नाम स्पेस से शुरू या समाप्त नहीं हो सकता।</translation>
+    </message>
+    <message>
+        <source>The name can only contain letters, digits, spaces, &apos;-&apos; and &apos;_&apos;.</source>
+        <translation>नाम में केवल अक्षर, अंक, स्पेस, &apos;-&apos; और &apos;_&apos; हो सकते हैं।</translation>
+    </message>
+    <message>
+        <source>&apos;%1&apos; is a reserved name on Windows; choose another.</source>
+        <translation>&apos;%1&apos; Windows में आरक्षित नाम है; कोई दूसरा चुनें।</translation>
+    </message>
+    <message>
+        <source>Choose a location for the project.</source>
+        <translation>प्रोजेक्ट के लिए स्थान चुनें।</translation>
+    </message>
+    <message>
+        <source>There is no project template called &apos;%1&apos;.</source>
+        <translation>&apos;%1&apos; नाम का कोई प्रोजेक्ट टेम्पलेट नहीं है।</translation>
+    </message>
+    <message>
+        <source>%1 already exists and is not a folder.</source>
+        <translation>%1 पहले से मौजूद है और फ़ोल्डर नहीं है।</translation>
+    </message>
+    <message>
+        <source>The folder %1 already exists and is not empty.</source>
+        <translation>फ़ोल्डर %1 पहले से मौजूद है और खाली नहीं है।</translation>
+    </message>
+    <message>
+        <source>Unable to create the folder %1.</source>
+        <translation>फ़ोल्डर %1 बनाया नहीं जा सकता।</translation>
+    </message>
+    <message>
+        <source>Unable to read the project template file %1.</source>
+        <translation>प्रोजेक्ट टेम्पलेट फ़ाइल %1 पढ़ी नहीं जा सकती।</translation>
+    </message>
+    <message>
+        <source>Unable to write %1.</source>
+        <translation>%1 लिखा नहीं जा सकता।</translation>
+    </message>
+</context>
+<context>
+    <name>NewProjectDialog</name>
+    <message>
+        <source>New Project</source>
+        <translation>नया प्रोजेक्ट</translation>
+    </message>
+    <message>
+        <source>Project &amp;name:</source>
+        <translation>प्रोजेक्ट का नाम(&amp;N):</translation>
+    </message>
+    <message>
+        <source>&amp;Browse...</source>
+        <translation>ब्राउज़ करें(&amp;B)...</translation>
+    </message>
+    <message>
+        <source>&amp;Location:</source>
+        <translation>स्थान(&amp;L):</translation>
+    </message>
+    <message>
+        <source>Empty</source>
+        <translation>खाली</translation>
+    </message>
+    <message>
+        <source>Multi-module</source>
+        <translation>कई मॉड्यूल</translation>
+    </message>
+    <message>
+        <source>Game with assets</source>
+        <translation>चित्र और ध्वनि वाला खेल</translation>
+    </message>
+    <message>
+        <source>&amp;Template:</source>
+        <translation>टेम्पलेट(&amp;T):</translation>
+    </message>
+    <message>
+        <source>Will create:</source>
+        <translation>बनाया जाएगा:</translation>
+    </message>
+    <message>
+        <source>A main file that prints a greeting, and a Documentation folder for notes.</source>
+        <translation>एक मुख्य फ़ाइल जो अभिवादन छापती है, और नोट्स के लिए एक Documentation फ़ोल्डर।</translation>
+    </message>
+    <message>
+        <source>A main file that includes a module from the Modules folder and uses its function.</source>
+        <translation>एक मुख्य फ़ाइल जो Modules फ़ोल्डर से एक मॉड्यूल शामिल करती है और उसका फ़ंक्शन उपयोग करती है।</translation>
+    </message>
+    <message>
+        <source>A ball you move with the arrow keys, with its picture and sound in the Assets folder.</source>
+        <translation>एक गेंद जिसे आप तीर कुंजियों से चलाते हैं, उसका चित्र और ध्वनि Assets फ़ोल्डर में।</translation>
+    </message>
+    <message>
+        <source>Choose a location for the project.</source>
+        <translation>प्रोजेक्ट के लिए स्थान चुनें।</translation>
+    </message>
+    <message>
+        <source>%1 already exists and is not a folder.</source>
+        <translation>%1 पहले से मौजूद है और फ़ोल्डर नहीं है।</translation>
+    </message>
+    <message>
+        <source>The folder %1 already exists and is not empty.</source>
+        <translation>फ़ोल्डर %1 पहले से मौजूद है और खाली नहीं है।</translation>
+    </message>
+    <message>
+        <source>Choose where to create the project</source>
+        <translation>चुनें कि प्रोजेक्ट कहाँ बनाना है</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectFileOps</name>
+    <message>
+        <source>project.json holds the project&apos;s settings and cannot be renamed, moved or deleted.</source>
+        <translation>project.json में प्रोजेक्ट की सेटिंग्स हैं, उसका नाम बदला, उसे हटाया या खिसकाया नहीं जा सकता।</translation>
+    </message>
+    <message>
+        <source>The project folder itself cannot be renamed, moved or deleted here.</source>
+        <translation>यहाँ प्रोजेक्ट फ़ोल्डर का नाम नहीं बदला जा सकता, न उसे खिसकाया या हटाया जा सकता है।</translation>
+    </message>
+    <message>
+        <source>%1 is not inside the project folder.</source>
+        <translation>%1 प्रोजेक्ट फ़ोल्डर के भीतर नहीं है।</translation>
+    </message>
+    <message>
+        <source>Unable to copy %1 to %2.</source>
+        <translation>%1 को %2 में कॉपी नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+        <source>Unable to create the folder %1.</source>
+        <translation>फ़ोल्डर %1 बनाया नहीं जा सकता।</translation>
+    </message>
+    <message>
+        <source>%1 was copied to %2 but could not be removed from where it was.</source>
+        <translation>%1 को %2 में कॉपी किया गया, पर उसे पुरानी जगह से हटाया नहीं जा सका।</translation>
+    </message>
+    <message>
+        <source>Type a name.</source>
+        <translation>एक नाम लिखें।</translation>
+    </message>
+    <message>
+        <source>The name can be at most 128 characters long.</source>
+        <translation>नाम अधिकतम 128 अक्षरों का हो सकता है।</translation>
+    </message>
+    <message>
+        <source>The name cannot contain control characters.</source>
+        <translation>नाम में नियंत्रण अक्षर नहीं हो सकते।</translation>
+    </message>
+    <message>
+        <source>The name cannot contain any of these characters: %1</source>
+        <translation>नाम में इनमें से कोई अक्षर नहीं हो सकता: %1</translation>
+    </message>
+    <message>
+        <source>The name cannot start or end with a space.</source>
+        <translation>नाम स्पेस से शुरू या समाप्त नहीं हो सकता।</translation>
+    </message>
+    <message>
+        <source>The name cannot start or end with a dot.</source>
+        <translation>नाम बिंदु से शुरू या समाप्त नहीं हो सकता।</translation>
+    </message>
+    <message>
+        <source>&apos;%1&apos; is a reserved name on Windows; choose another.</source>
+        <translation>&apos;%1&apos; Windows में आरक्षित नाम है; कोई दूसरा चुनें।</translation>
+    </message>
+    <message>
+        <source>There is already a file or folder called &apos;%1&apos; here.</source>
+        <translation>यहाँ &apos;%1&apos; नाम की फ़ाइल या फ़ोल्डर पहले से है।</translation>
+    </message>
+    <message>
+        <source>Unable to write %1.</source>
+        <translation>%1 लिखा नहीं जा सकता।</translation>
+    </message>
+    <message>
+        <source>Unable to replace %1.</source>
+        <translation>%1 को बदला नहीं जा सकता।</translation>
+    </message>
+    <message>
+        <source>%1 is no longer there.</source>
+        <translation>%1 अब वहाँ नहीं है।</translation>
+    </message>
+    <message>
+        <source>A folder cannot be copied into itself.</source>
+        <translation>फ़ोल्डर को उसी के भीतर कॉपी नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+        <source>%1 is not a folder.</source>
+        <translation>%1 फ़ोल्डर नहीं है।</translation>
+    </message>
+    <message>
+        <source>A folder cannot be moved into itself or into one of its own folders.</source>
+        <translation>फ़ोल्डर को उसी के भीतर या उसके अपने किसी फ़ोल्डर में नहीं खिसकाया जा सकता।</translation>
+    </message>
+    <message>
+        <source>Unable to rename %1 to &apos;%2&apos;.</source>
+        <translation>%1 का नाम &apos;%2&apos; नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+        <source>%1 could not be moved to the trash.</source>
+        <translation>%1 को ट्रैश में नहीं भेजा जा सका।</translation>
+    </message>
+    <message>
+        <source>Unable to delete %1.</source>
+        <translation>%1 हटाया नहीं जा सकता।</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectTreeModel</name>
+    <message>
+        <source>Main file %1 Run starts here</source>
+        <translation>मुख्य फ़ाइल %1 चलाना यहीं से शुरू होता है</translation>
+    </message>
+</context>
+<context>
+    <name>ProjectWin</name>
+    <message>
+        <source>No project is open. A project keeps a program&apos;s files, modules, pictures and sounds together in one folder.</source>
+        <translation>कोई प्रोजेक्ट खुला नहीं है। प्रोजेक्ट किसी प्रोग्राम की फ़ाइलों, मॉड्यूल, चित्रों और ध्वनियों को एक फ़ोल्डर में साथ रखता है।</translation>
+    </message>
+    <message>
+        <source>New Project...</source>
+        <translation>नया प्रोजेक्ट...</translation>
+    </message>
+    <message>
+        <source>Open Project...</source>
+        <translation>प्रोजेक्ट खोलें...</translation>
+    </message>
+    <message>
+        <source>New Project</source>
+        <translation>नया प्रोजेक्ट</translation>
+    </message>
+    <message>
+        <source>Open Project</source>
+        <translation>प्रोजेक्ट खोलें</translation>
+    </message>
+    <message>
+        <source>Project files</source>
+        <translation>प्रोजेक्ट फ़ाइलें</translation>
+    </message>
+    <message>
+        <source>Open</source>
+        <translation>खोलें</translation>
+    </message>
+    <message>
+        <source>Open with System Application</source>
+        <translation>सिस्टम ऐप्लिकेशन में खोलें</translation>
+    </message>
+    <message>
+        <source>Show in Explorer</source>
+        <translation>Explorer में दिखाएँ</translation>
+    </message>
+    <message>
+        <source>Show in Finder</source>
+        <translation>Finder में दिखाएँ</translation>
+    </message>
+    <message>
+        <source>Show in File Manager</source>
+        <translation>फ़ाइल मैनेजर में दिखाएँ</translation>
+    </message>
+    <message>
+        <source>Insert Path at Cursor</source>
+        <translation>कर्सर पर पथ डालें</translation>
+    </message>
+    <message>
+        <source>Copy Relative Path</source>
+        <translation>सापेक्ष पथ कॉपी करें</translation>
+    </message>
+    <message>
+        <source>Set as Main File</source>
+        <translation>मुख्य फ़ाइल बनाएँ</translation>
+    </message>
+    <message>
+        <source>New Module...</source>
+        <translation>नया मॉड्यूल...</translation>
+    </message>
+    <message>
+        <source>New Folder...</source>
+        <translation>नया फ़ोल्डर...</translation>
+    </message>
+    <message>
+        <source>Add Existing Files...</source>
+        <translation>मौजूदा फ़ाइलें जोड़ें...</translation>
+    </message>
+    <message>
+        <source>Rename...</source>
+        <translation>नाम बदलें...</translation>
+    </message>
+    <message>
+        <source>Delete</source>
+        <translation>हटाएँ</translation>
+    </message>
+    <message>
+        <source>Project</source>
+        <translation>प्रोजेक्ट</translation>
+    </message>
+    <message>
+        <source>%1 could not be played: %2</source>
+        <translation>%1 चलाया नहीं जा सका: %2</translation>
+    </message>
+    <message>
+        <source>Playing %1. Double-click it again to stop.</source>
+        <translation>%1 चल रहा है। रोकने के लिए फिर से डबल-क्लिक करें।</translation>
+    </message>
+    <message>
+        <source>There is already a file or folder called &apos;%1&apos; here.</source>
+        <translation>यहाँ &apos;%1&apos; नाम की फ़ाइल या फ़ोल्डर पहले से है।</translation>
+    </message>
+    <message>
+        <source>New Module</source>
+        <translation>नया मॉड्यूल</translation>
+    </message>
+    <message>
+        <source>Name of the new module:</source>
+        <translation>नए मॉड्यूल का नाम:</translation>
+    </message>
+    <message>
+        <source>module of %1</source>
+        <translation>%1 का मॉड्यूल</translation>
+    </message>
+    <message>
+        <source>Include it from another file with:</source>
+        <translation>किसी दूसरी फ़ाइल से इसे ऐसे शामिल करें:</translation>
+    </message>
+    <message>
+        <source>New Folder</source>
+        <translation>नया फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Name of the new folder:</source>
+        <translation>नए फ़ोल्डर का नाम:</translation>
+    </message>
+    <message>
+        <source>the project folder</source>
+        <translation>प्रोजेक्ट फ़ोल्डर</translation>
+    </message>
+    <message>
+        <source>Name in use</source>
+        <translation>नाम पहले से उपयोग में है</translation>
+    </message>
+    <message>
+        <source>There is already a folder called &apos;%1&apos; in %2.</source>
+        <translation>%2 में &apos;%1&apos; नाम का फ़ोल्डर पहले से है।</translation>
+    </message>
+    <message>
+        <source>There is already a file called &apos;%1&apos; in %2.</source>
+        <translation>%2 में &apos;%1&apos; नाम की फ़ाइल पहले से है।</translation>
+    </message>
+    <message>
+        <source>Replace</source>
+        <translation>बदलें</translation>
+    </message>
+    <message>
+        <source>Keep Both</source>
+        <translation>दोनों रखें</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>छोड़ें</translation>
+    </message>
+    <message>
+        <source>Apply to all</source>
+        <translation>सब पर लागू करें</translation>
+    </message>
+    <message>
+        <source>Add Files</source>
+        <translation>फ़ाइलें जोड़ें</translation>
+    </message>
+    <message>
+        <source>The folder &apos;%1&apos; is too big to add to a project: a folder may hold at most %2 files and %3 MB.</source>
+        <translation>फ़ोल्डर &apos;%1&apos; प्रोजेक्ट में जोड़ने के लिए बहुत बड़ा है: एक फ़ोल्डर में अधिकतम %2 फ़ाइलें और %3 MB हो सकते हैं।</translation>
+    </message>
+    <message>
+        <source>These are already in the project:</source>
+        <translation>ये पहले से प्रोजेक्ट में हैं:</translation>
+    </message>
+    <message>
+        <source>To move a file inside the project, drag it onto a folder in the Project window.</source>
+        <translation>प्रोजेक्ट के भीतर किसी फ़ाइल को खिसकाने के लिए, उसे प्रोजेक्ट विंडो में किसी फ़ोल्डर पर खींचें।</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>खिसकाएँ</translation>
+    </message>
+    <message>
+        <source>Add Existing Files</source>
+        <translation>मौजूदा फ़ाइलें जोड़ें</translation>
+    </message>
+    <message>
+        <source>Rename Folder</source>
+        <translation>फ़ोल्डर का नाम बदलें</translation>
+    </message>
+    <message>
+        <source>Rename File</source>
+        <translation>फ़ाइल का नाम बदलें</translation>
+    </message>
+    <message>
+        <source>New name:</source>
+        <translation>नया नाम:</translation>
+    </message>
+    <message>
+        <source>&apos;%1&apos; does not end in .kbs. It will no longer be treated as a program. Rename it anyway?</source>
+        <translation>&apos;%1&apos; के अंत में .kbs नहीं है, इसलिए उसे अब प्रोग्राम नहीं माना जाएगा। फिर भी नाम बदलें?</translation>
+    </message>
+    <message>
+        <source>Rename</source>
+        <translation>नाम बदलें</translation>
+    </message>
+    <message>
+        <source>Move the empty folder &apos;%1&apos; to the trash?</source>
+        <translation>खाली फ़ोल्डर &apos;%1&apos; को ट्रैश में भेजें?</translation>
+    </message>
+    <message numerus="yes">
+        <source>Move the folder &apos;%1&apos; and its %n file(s) to the trash?</source>
+        <translation>
+            <numerusform>फ़ोल्डर &apos;%1&apos; और उसकी %n फ़ाइल को ट्रैश में भेजें?</numerusform>
+            <numerusform>फ़ोल्डर &apos;%1&apos; और उसकी %n फ़ाइलों को ट्रैश में भेजें?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>Move &apos;%1&apos; to the trash?</source>
+        <translation>&apos;%1&apos; को ट्रैश में भेजें?</translation>
+    </message>
+    <message numerus="yes">
+        <source>Move these %n items to the trash?</source>
+        <translation>
+            <numerusform>इस %n आइटम को ट्रैश में भेजें?</numerusform>
+            <numerusform>इन %n आइटमों को ट्रैश में भेजें?</numerusform>
+        </translation>
+    </message>
+    <message>
+        <source>The project will have no main file until you choose a new one.</source>
+        <translation>जब तक आप नई मुख्य फ़ाइल नहीं चुनते, प्रोजेक्ट की कोई मुख्य फ़ाइल नहीं होगी।</translation>
+    </message>
+    <message>
+        <source>The trash is not available here. Delete permanently? This cannot be undone.</source>
+        <translation>यहाँ ट्रैश उपलब्ध नहीं है। हमेशा के लिए हटाएँ? इसे वापस नहीं किया जा सकता।</translation>
+    </message>
+    <message>
+        <source>Delete Permanently</source>
+        <translation>हमेशा के लिए हटाएँ</translation>
+    </message>
+    <message>
+        <source>project.json holds the project&apos;s settings, so it cannot be renamed or deleted.</source>
+        <translation>project.json में प्रोजेक्ट की सेटिंग्स हैं, इसलिए उसका नाम बदला या उसे हटाया नहीं जा सकता।</translation>
     </message>
 </context>
 </TS>

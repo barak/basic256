@@ -342,6 +342,18 @@
 #define OP_TEXTSCREEN			OPTYPE_NONE + 0x00014a
 #define OP_TEXTCHAR				OPTYPE_NONE + 0x00014b
 #define OP_HSV					OPTYPE_NONE + 0x00014c
+#define OP_SPRITEPLAY			OPTYPE_NONE + 0x00014d
+#define OP_SPRITESTOP			OPTYPE_NONE + 0x00014e
+#define OP_SPRITESETFRAME		OPTYPE_NONE + 0x00014f	// the SPRITEFRAME statement
+#define OP_SPRITEFRAME			OPTYPE_NONE + 0x000150	// the SPRITEFRAME() function
+#define OP_SPRITEFRAMES			OPTYPE_NONE + 0x000151
+#define OP_SPRITEPLAYING		OPTYPE_NONE + 0x000152
+#define OP_SPRITESPEED			OPTYPE_NONE + 0x000153
+#define OP_GIFBEGIN				OPTYPE_NONE + 0x000154
+#define OP_GIFFRAME				OPTYPE_NONE + 0x000155	// GIFFRAME with the default delay
+#define OP_GIFFRAMEDELAY		OPTYPE_NONE + 0x000156	// GIFFRAME delay
+#define OP_GIFEND				OPTYPE_NONE + 0x000157
+#define OP_GIFRECORDING			OPTYPE_NONE + 0x000158
 
 
 #define OP_GOTO 				OPTYPE_LABEL + 0x000000
@@ -389,9 +401,22 @@
 #define OP_ARRAYADD				OPTYPE_VARIABLE + 0x00001e
 
 #define OP_FOREACH				OPTYPE_VAR_VAR + 0x000000
+// record fields: the first word is the variable, the second the field's symbol
+#define OP_VAR_FGET				OPTYPE_VAR_VAR + 0x000001	// push var.field
+#define OP_VAR_FSET				OPTYPE_VAR_VAR + 0x000002	// var.field = value popped
+#define OP_ARR_FGET				OPTYPE_VAR_VAR + 0x000003	// row,col -> push var[row,col].field (map: col is the key)
+#define OP_ARR_FSET				OPTYPE_VAR_VAR + 0x000004	// row,col,value -> var[row,col].field = value
+// a.b.c = ...: the second and later fields are on the stack, then their count
+#define OP_VAR_FPGET			OPTYPE_VAR_VAR + 0x000005	// links,n -> push var.field.links
+#define OP_VAR_FPSET			OPTYPE_VAR_VAR + 0x000006	// value,links,n -> var.field.links = value
+#define OP_ARR_FPGET			OPTYPE_VAR_VAR + 0x000007	// row,col,links,n -> push var[row,col].field.links
+#define OP_ARR_FPSET			OPTYPE_VAR_VAR + 0x000008	// row,col,value,links,n -> var[row,col].field.links = value
 
 #define OP_PUSHINT 				OPTYPE_INT + 0x000000
 #define OP_CURRLINE 			OPTYPE_INT + 0x000001
+#define OP_RESTORELINE 			OPTYPE_INT + 0x000002	// the calling line again, after a call returns
+#define OP_REC_NEW				OPTYPE_INT + 0x000003	// push a new record of type index n, every field at its default
+#define OP_FIELD_GET			OPTYPE_INT + 0x000004	// record -> its field n (the 2nd and later links of a.b.c)
 
 #define OP_PUSHFLOAT 			OPTYPE_FLOAT + 0x000000
 

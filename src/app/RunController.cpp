@@ -22,6 +22,7 @@
 #include <QMutex>
 #include <QWaitCondition>
 #include <QFile>
+#include <QFileInfo>
 #include <QDir>
 #include <QtWidgets/QFileDialog>
 #include <QtWidgets/QMessageBox>
@@ -31,12 +32,14 @@
 #include <QFileDialog>
 #include <QClipboard>
 #include <QTimer>
+#include <QPointer>
 #include <QEventLoop>
 #include <QDebug>
 
 
 #include "RunController.h"
 #include "MainWindow.h"
+#include "BasicProject.h"
 #include "Settings.h"
 #include "EditorTheme.h"
 #include "md5.h"
@@ -105,6 +108,7 @@ SoundSystem *sound;
 // call the extern "C" EMSCRIPTEN_KEEPALIVE export directly, typeof-guarded.
 #include <emscripten.h>
 #include <emscripten/em_js.h>
+#include "WasmLaunch.h"
 
 EM_JS(void, wasmSay, (const char* utf8), {
     var text = UTF8ToString(utf8);
@@ -242,6 +246,7 @@ RunController::RunController() {
 
 	//signals for the Interperter (i)
 	QObject::connect(i, SIGNAL(debugNextStep()), this, SLOT(debugNextStep()));
+	QObject::connect(i, SIGNAL(debugStoppedOnError()), this, SLOT(debugStoppedOnError()));
 	QObject::connect(i, SIGNAL(dialogAlert(QString)), this, SLOT(dialogAlert(QString)));
 	QObject::connect(i, SIGNAL(dialogConfirm(QString, int)), this, SLOT(dialogConfirm(QString, int)));
 	QObject::connect(i, SIGNAL(dialogPrompt(QString, QString)), this, SLOT(dialogPrompt(QString, QString)));
@@ -250,6 +255,7 @@ RunController::RunController() {
 	QObject::connect(i, SIGNAL(dialogAllowFile(QString,QString)), this, SLOT(dialogAllowFile(QString,QString)));
 	QObject::connect(i, SIGNAL(dialogOpenFileDialog(QString,QString,QString)), this, SLOT(dialogOpenFileDialog(QString,QString,QString)));
 	QObject::connect(i, SIGNAL(dialogSaveFileDialog(QString,QString,QString)), this, SLOT(dialogSaveFileDialog(QString,QString,QString)));
+	QObject::connect(i, SIGNAL(offerDownload(QString,QByteArray)), this, SLOT(offerDownload(QString,QByteArray)));
 
 	//QObject::connect(i, SIGNAL(executeSystem(QString)), this, SLOT(executeSystem(QString)));
 	QObject::connect(i, SIGNAL(goutputReady()), this, SLOT(goutputReady()));
@@ -295,8 +301,14 @@ RunController::RunController() {
 		SLOT(varWinAssign(Variables**, int, int)), Qt::BlockingQueuedConnection);
 	QObject::connect(i, SIGNAL(varWinAssign(Variables**, int, int, int, int)), varwin,
 		SLOT(varWinAssign(Variables**, int, int, int, int)), Qt::BlockingQueuedConnection);
+	QObject::connect(i, SIGNAL(varWinAssign(Variables**, int, int, QString)), varwin,
+		SLOT(varWinAssign(Variables**, int, int, QString)), Qt::BlockingQueuedConnection);
 	QObject::connect(i, SIGNAL(varWinDropLevel(int)), varwin,
 		SLOT(varWinDropLevel(int)), Qt::BlockingQueuedConnection);
+	QObject::connect(i, SIGNAL(varWinRebuildBegin()), varwin,
+		SLOT(varWinRebuildBegin()), Qt::BlockingQueuedConnection);
+	QObject::connect(i, SIGNAL(varWinRebuildEnd()), varwin,
+		SLOT(varWinRebuildEnd()), Qt::BlockingQueuedConnection);
 
 	QObject::connect(this, SIGNAL(runHalted()), i, SLOT(runHalted()));
 
@@ -426,27 +438,166 @@ RunController::executeSystem(QString text) {
 }
 
 
+RunController::RunTarget
+RunController::resolveRunTarget(BasicEdit *current, bool forceCurrentFile) {
+	RunTarget t;
+	t.editor = current;
+	t.editorShowsCode = true;
+	t.projectMode = false;
+	t.code = current->toPlainText();
+	t.sourceFile = current->filename;
+	t.folder = current->path;
+	t.title = current->title;
+
+	const BasicProject *project = BasicProject::active();
+	if (!project || current->filename.isEmpty() || !project->contains(current->filename)) return t;
+
+	// A file of the active project: Run means the project, whichever of its
+	// files is in front, so main runs with the project root as the current
+	// folder. That folder is also what Interpreter::run() hands FileSecurity
+	// as the program root, so the whole project may be read without asking.
+	t.projectMode = true;
+	t.folder = project->root();
+	if (forceCurrentFile) {
+		// a module tried on its own: its own text and name, but the project's
+		// folder and INCLUDE search, so its paths mean what they do in a run
+		return t;
+	}
+	t.sourceFile = project->mainFile();
+	t.title = project->name();
+	BasicEdit *mainEditor = mainwin->editorForFile(project->mainFile());
+	if (mainEditor) {
+		t.editor = mainEditor;
+		t.code = mainEditor->toPlainText();
+		return t;
+	}
+	// main is not open (its tab was closed): run what is on disk. The current
+	// tab stays the editor, but its line numbers are not the run's.
+	t.editorShowsCode = false;
+	QFile f(project->mainFile());
+	if (!f.open(QIODevice::ReadOnly)) {
+		t.code.clear();
+		t.error = tr("Unable to read the project's main file '%1'").arg(project->mainRelative());
+		return t;
+	}
+	t.code = QString::fromUtf8(f.readAll());
+	f.close();
+	return t;
+}
+
+bool
+RunController::compileTarget(const RunTarget &target) {
+	if (!target.error.isEmpty()) {
+		outputError(tr("COMPILE ERROR") + QStringLiteral(": ") + target.error + QStringLiteral(".\n"));
+		return false;
+	}
+	if (!target.folder.isEmpty())
+		QDir::setCurrent(target.folder);
+	return i->compileProgram((target.code + "\n").toUtf8().data(), target.sourceFile) >= 0;
+}
+
+// Point the interpreter's line signals at the editor the run belongs to. Not
+// connected when that editor does not hold the code being run (a project
+// whose main has no open tab): its line numbers would land on the wrong file.
+void
+RunController::connectRunEditor(const RunTarget &target) {
+	currentEditor = target.editor;
+	currentEditorShowsCode = target.editorShowsCode;
+	i->programTitle = target.title;
+	if (!target.editorShowsCode) return;
+	QObject::connect(i, SIGNAL(goToLine(int)), currentEditor, SLOT(goToLine(int)));
+	QObject::connect(i, SIGNAL(seekLine(int)), currentEditor, SLOT(seekLine(int)), Qt::BlockingQueuedConnection);
+}
+
+bool
+RunController::projectMainMissing(bool forceCurrentFile) const {
+#ifndef Q_OS_WASM
+	if (guiState != GUISTATENORMAL || forceCurrentFile || !editwin) return false;
+	const BasicProject *project = BasicProject::active();
+	if (!project || editwin->filename.isEmpty() || !project->contains(editwin->filename)) return false;
+	if (mainwin->editorForFile(project->mainFile())) return false;   // its tab is run
+	return !QFileInfo(project->mainFile()).isFile();
+#else
+	(void)forceCurrentFile;
+	return false;
+#endif
+}
+
+bool
+RunController::saveProjectBeforeRun() {
+#ifndef Q_OS_WASM
+	if (guiState != GUISTATENORMAL || !editwin) return true;
+	const BasicProject *project = BasicProject::active();
+	if (!project || editwin->filename.isEmpty() || !project->contains(editwin->filename)) return true;
+	SETTINGS;
+	if (!settings.value(SETTINGSPROJECTSAUTOSAVE, SETTINGSPROJECTSAUTOSAVEDEFAULT).toBool()) return true;
+	// saveProject() has said what could not be saved
+	return mainwin->saveProject();
+#else
+	return true;
+#endif
+}
+
+void
+RunController::noteUnsavedProjectFiles(const RunTarget &target) {
+#ifndef Q_OS_WASM
+	if (guiState != GUISTATENORMAL || !target.projectMode) return;
+	const BasicProject *project = BasicProject::active();
+	if (!project) return;
+	SETTINGS;
+	if (settings.value(SETTINGSPROJECTSAUTOSAVE, SETTINGSPROJECTSAUTOSAVEDEFAULT).toBool()) return;
+	// The file that runs is compiled from its tab, unsaved changes and all
+	// (main, or the current file for Run Current File); every other file
+	// comes from disk through INCLUDE.
+	QStringList stale;
+	const QStringList unsaved = mainwin->unsavedProjectFiles();
+	for (const QString &f : unsaved) {
+		if (target.editorShowsCode && BasicProject::samePath(f, target.sourceFile)) continue;
+		stale << project->relative(f);
+	}
+	if (stale.isEmpty()) return;
+	outputReady(tr("Note: unsaved changes in %1 are not used by this run.").arg(stale.join(QStringLiteral(", "))) + QStringLiteral("\n"));
+#else
+	(void)target;
+#endif
+}
+
 void
 RunController::startDebug() {
 	if (i->isStopped()) {
+#ifndef Q_OS_WASM
+		if (projectMainMissing(false)) {
+			mainwin->askForNewProjectMain([this](bool chosen) { if (chosen) startDebug(); });
+			return;
+		}
+		if (!saveProjectBeforeRun()) return;
+#endif
+		// The debugger steps through the program that runs, which in a project
+		// is main: give it a tab first if it has none, so breakpoints and the
+		// stepping highlight are in the right file. Done before the run state
+		// changes, so the new tab is made read-only along with the others.
+		if (editwin) {
+			const RunTarget probe = resolveRunTarget(editwin);
+			if (probe.projectMode && !probe.editorShowsCode && probe.error.isEmpty() && BasicProject::active())
+				mainwin->loadFile(BasicProject::active()->mainFile());
+		}
 		mainwin->setRunState(RUNSTATEDEBUG);
+		mainwin->setDebugInCall(false);
 		// ensure that there is a valid editor selected
 		// and use currentEditor to avoid accidental change of current editor by a lazy signal/slot mechanism
-		currentEditor = editwin;
-		if(!currentEditor){
+		if(!editwin){
 			stopRunFinalized(false);
 			return;
 		}
-		i->programTitle = currentEditor->title;
-		QObject::connect(i, SIGNAL(goToLine(int)), currentEditor, SLOT(goToLine(int)));
-		QObject::connect(i, SIGNAL(seekLine(int)), currentEditor, SLOT(seekLine(int)), Qt::BlockingQueuedConnection);
+		const RunTarget target = resolveRunTarget(editwin);
+		connectRunEditor(target);
 
 		i->debugMode = 1;
+		i->debugShowAllVariables = false;
 		outwin->resetOutputFormat();
 		outputClear();
-		QDir::setCurrent(currentEditor->path);
-		int result = i->compileProgram((currentEditor->toPlainText() + "\n").toUtf8().data());
-		if (result < 0) {
+		noteUnsavedProjectFiles(target);
+		if (!compileTarget(target)) {
 			i->debugMode = 0;
 			stopRunFinalized(false);
 			return;
@@ -460,7 +611,7 @@ RunController::startDebug() {
 #endif
 		i->initialize();
 		currentEditor->updateBreakPointsList();
-		i->debugBreakPoints = currentEditor->breakPoints;
+		i->debugBreakPoints = currentEditorShowsCode ? currentEditor->breakPoints : nullptr;
 		//set focus to graphiscs window
 		graphwin->setFocus();
 		//if graphiscs window is floating
@@ -475,34 +626,97 @@ RunController::startDebug() {
 
 void
 RunController::debugNextStep() {
-	// show step buttons for next debug step
+	// show step buttons for next debug step; Step Out only means something
+	// inside a GOSUB, subroutine or function. The interpreter is parked, so
+	// the depth it recorded is safe to read.
 	mainwin->setRunState(RUNSTATEDEBUG);
+	mainwin->setDebugInCall(i->debugCallDepth() > 0);
+	showEditorForDebug();
+}
+
+void
+RunController::debugStoppedOnError() {
+	// a Debug run hit a fatal error: the interpreter waits on the error line
+	// with its variables intact until the user presses Stop
+	mainwin->setRunState(RUNSTATEDEBUGERROR);
+	showEditorForDebug();
+}
+
+void
+RunController::showEditorForDebug() {
+	// A program that hides the Edit window (EDITVISIBLE 0, common in games and
+	// GUI programs) left the user at a breakpoint with no way to see which
+	// line it stopped on. Whenever the debugger stops, bring the editor back
+	// and scroll the stopped line into view; the program can hide it again.
+	if (guiState != GUISTATENORMAL || !currentEditor) return;
+	const bool wasHidden = !mainwin->editwin_visible_act->isChecked();
+	if (wasHidden) mainWindowsVisible(0, true);
+	// the editor may have just been shown: size and scroll once its layout is done
+	QPointer<BasicEdit> e = currentEditor;
+	QTimer::singleShot(0, this, [this, e, wasHidden]() {
+		if (wasHidden) mainwin->makeRoomForEditor();
+		if (e) e->ensureCursorVisible();
+	});
+}
+
+void
+RunController::pauseRun() {
+	// Pause a Run, or a Debug run going to a breakpoint, at the next line of
+	// the main program. Pausing a normal Run turns it into a Debug run from
+	// there on: the variable window is filled in at the stop and kept up to
+	// date afterwards, and breakpoints work.
+	if (i->isStopping() || i->debugMode == 1) return;
+	mydebugmutex->lock();
+	if (i->debugMode == 0) {
+		if (currentEditor && currentEditorShowsCode) {
+			currentEditor->updateBreakPointsList();
+			i->debugBreakPoints = currentEditor->breakPoints;
+		}
+		i->debugShowAllVariables = true;
+	}
+	i->debugMode = 1;
+	mydebugmutex->unlock();
+	mainwin->statusBar()->showMessage(tr("Pausing..."));
 }
 
 
 void
 RunController::startRun() {
+	runProgram(false);
+}
+
+void
+RunController::startRunCurrentFile() {
+	runProgram(true);
+}
+
+void
+RunController::runProgram(bool forceCurrentFile) {
 	if (i->isStopped()) {
+#ifndef Q_OS_WASM
+		if (projectMainMissing(forceCurrentFile)) {
+			mainwin->askForNewProjectMain([this, forceCurrentFile](bool chosen) { if (chosen) runProgram(forceCurrentFile); });
+			return;
+		}
+		if (!saveProjectBeforeRun()) return;
+#endif
 		mainwin->setRunState(RUNSTATERUN);
 		// ensure that there is a valid editor selected
 		// and use currentEditor to avoid accidental change of current editor by a lazy signal/slot mechanism
-		currentEditor = editwin;
-		if(!currentEditor){
+		if(!editwin){
 			stopRunFinalized(false);
 			return;
 		}
-		i->programTitle = currentEditor->title;
-		QObject::connect(i, SIGNAL(goToLine(int)), currentEditor, SLOT(goToLine(int)));
-		QObject::connect(i, SIGNAL(seekLine(int)), currentEditor, SLOT(seekLine(int)), Qt::BlockingQueuedConnection);
+		const RunTarget target = resolveRunTarget(editwin, forceCurrentFile);
+		connectRunEditor(target);
 
 		i->debugMode = 0;
+		i->debugShowAllVariables = false;
 		outwin->resetOutputFormat();
 		outputClear();
-		if (!currentEditor->path.isEmpty())
-    		QDir::setCurrent(currentEditor->path);
+		noteUnsavedProjectFiles(target);
 		// Start Compile
-		int result = i->compileProgram((currentEditor->toPlainText() + "\n").toUtf8().data());
-		if (result < 0) {
+		if (!compileTarget(target)) {
 			stopRunFinalized(false);
 			return;
 		}
@@ -524,6 +738,9 @@ RunController::startRun() {
 		if (replacewin) replacewin->close();
 		startGuiHeartbeat();
 		i->start();
+#ifdef Q_OS_WASM
+		WasmLaunch::consoleLog(WasmLaunch::ConsoleLevel::Log, "run started: " + currentEditor->title);
+#endif
 	 }
 }
 
@@ -567,6 +784,13 @@ void RunController::outputError(QString text) {
 		mainWindowsVisible(2,true);
 		outwin->outputText(text, EditorTheme::current().outputError);
 	}
+#ifdef Q_OS_WASM
+	// The Text Output window is drawn on a canvas; the console is where a
+	// test or the developer tools can see the message. The WASM build is
+	// English only, so the untranslated prefixes tell warnings from errors.
+	WasmLaunch::consoleLog(text.startsWith(QStringLiteral("WARNING")) || text.startsWith(QStringLiteral("COMPILE WARNING"))
+		? WasmLaunch::ConsoleLevel::Warn : WasmLaunch::ConsoleLevel::Error, text);
+#endif
 	waitCond->wakeAll();
 	mymutex->unlock();
 }
@@ -619,6 +843,29 @@ void
 
 RunController::stepBreakPoint() {
 	i->debugMode = 2; // run to break point debugging
+	mainwin->setRunState(RUNSTATERUNDEBUG);
+	mydebugmutex->lock();
+	waitDebugCond->wakeAll();
+	mydebugmutex->unlock();
+}
+
+void
+RunController::stepOver() {
+	// run the current line, including any GOSUB, subroutine or function it
+	// calls, and stop at the next line at this call depth or shallower (or
+	// at a breakpoint on the way)
+	i->debugMode = 3;
+	mainwin->setRunState(RUNSTATERUNDEBUG);
+	mydebugmutex->lock();
+	waitDebugCond->wakeAll();
+	mydebugmutex->unlock();
+}
+
+void
+RunController::stepOut() {
+	// run until the current GOSUB, subroutine or function has returned and
+	// stop at the next line of its caller (or at a breakpoint on the way)
+	i->debugMode = 4;
 	mainwin->setRunState(RUNSTATERUNDEBUG);
 	mydebugmutex->lock();
 	waitDebugCond->wakeAll();
@@ -691,23 +938,39 @@ void RunController::stopRunFinalized(bool ok) {
 	mainwin->setRunState(RUNSTATESTOP);
 	mainwin->ifGuiStateClose(ok);
 	i->setStatus(R_STOPPED);
+#ifdef Q_OS_WASM
+	WasmLaunch::consoleLog(WasmLaunch::ConsoleLevel::Log, ok ? QStringLiteral("run ended") : QStringLiteral("run ended with an error"));
+#endif
 }
 
 void RunController::showOnlineDocumentation() {
 	QDesktopServices::openUrl(QUrl("https://doc.basic256.org"));
 }
 
+// The documentation language that matches the IDE's interface language.
+// localecode is what the translator was loaded with (-l, or the system
+// locale); like QTranslator, a code with a region ("nl_BE") falls back to
+// its language part. Only languages that have a documentation section with
+// a page for every keyword are used; any other language gets English.
+QString RunController::documentationLanguage() {
+	static const QStringList documented = {"de", "es", "fr", "hi", "it", "nl", "pt", "ru"};
+	QString lang = mainwin->localecode.section('_', 0, 0).section('-', 0, 0).toLower();
+	return documented.contains(lang) ? lang : QString("en");
+}
+
 void RunController::showOnlineContextDocumentation() {
 	if(editwin){
-		QString w = editwin->getCurrentWord();
 		// doc.basic256.org fronts the Basic256-Docs Docusaurus site, serving the
-		// same pages at the root (no /Basic256-Docs/ base path). Per-keyword
-		// pages live at /docs/en/<keyword> with case-sensitive, lowercase file
-		// names, so lower-case the word under the cursor. Empty word -> home.
-		if(w.isEmpty()){
+		// same pages at the root (no /Basic256-Docs/ base path). Pages live at
+		// /docs/<language>/<page>; which page belongs to the word under the
+		// cursor comes from the language metadata (so "colour" opens color,
+		// "end case" opens case and "red" the colour constants). A variable,
+		// a label or a blank opens the home page rather than a missing one.
+		QString page = editwin->getCurrentDocPage();
+		if(page.isEmpty()){
 			QDesktopServices::openUrl(QUrl("https://doc.basic256.org"));
 		}else{
-			QDesktopServices::openUrl(QUrl("https://doc.basic256.org/docs/en/" + w.toLower()));
+			QDesktopServices::openUrl(QUrl("https://doc.basic256.org/docs/" + documentationLanguage() + "/" + page));
 		}
 	}
 }
@@ -960,6 +1223,20 @@ RunController::dialogSaveFileDialog(QString prompt, QString path, QString filter
 #endif
 	waitCond->wakeAll();
 	mymutex->unlock();
+}
+
+// A finished GIF recording in the browser: the file was written to the
+// page's own file system, which the user cannot open, so it is also offered
+// as a download - the browser's save, like the editor's Save.  Queued and
+// not waited for, so it is safe at the end of a run that was stopped.  The
+// desktop never emits it.
+void
+RunController::offerDownload(QString fileName, QByteArray data) {
+#ifdef Q_OS_WASM
+	QFileDialog::saveFileContent(data, fileName);
+#else
+	(void)fileName; (void)data;
+#endif
 }
 
 void

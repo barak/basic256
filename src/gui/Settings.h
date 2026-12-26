@@ -79,6 +79,13 @@
 	// other IDE preferences
 	#define SETTINGSIDEWARNOVERWRITE "IDE/WarnOverwrite"
 	#define SETTINGSIDEWARNOVERWRITEDEFAULT true
+	// editor help while typing (EditorAssist)
+	#define SETTINGSIDEAUTOCOMPLETE "IDE/AutoComplete"
+	#define SETTINGSIDEAUTOCOMPLETEDEFAULT true
+	#define SETTINGSIDEHINTS "IDE/Hints"
+	#define SETTINGSIDEHINTSDEFAULT true
+	#define SETTINGSIDELIVECHECK "IDE/LiveCheck"
+	#define SETTINGSIDELIVECHECKDEFAULT true
 
     // startup
     #define SETTINGSWINDOWSRESTORE "Startup/Restore"
@@ -164,6 +171,17 @@
 	// store history of files as SaveHistory/0 ... SaveHistory/8 
 	#define SETTINGSGROUPHIST "SaveHistory"
     #define SETTINGSGROUPHISTN 10
+
+	// projects (folders with a project.json). The history holds the last
+	// SETTINGSGROUPHISTN project.json paths, newest first, as ProjectHistory/0..
+	#define SETTINGSGROUPPROJECTHIST "ProjectHistory"
+	// where File/New Project... last made one (its parent folder)
+	#define SETTINGSPROJECTSLASTLOCATION "Projects/LastLocation"
+	// save the project's modified files before a project Run or Debug
+	#define SETTINGSPROJECTSAUTOSAVE "Projects/AutoSaveBeforeRun"
+	#define SETTINGSPROJECTSAUTOSAVEDEFAULT true
+	// the tabs a project had open, as group Projects/<sha1 of its root>
+	#define SETTINGSPROJECTSESSIONGROUP "Projects"
 
     // Graphics window zoom
     #define SETTINGSZOOM "View/Zoom"
