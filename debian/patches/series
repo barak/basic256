@@ -1,1 +1,4 @@
 modules-in-datadir.patch
+gif-big-endian.patch
+sprite-collide-big-endian.patch
+gif-test-speed.patch

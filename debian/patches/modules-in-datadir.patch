@@ -1,14 +1,24 @@
-Description: Look for the bundled modules in the installation's data directory
- The module library (math.kbs, toolkit.kbs, turtle.kbs) was only looked for
- beside the executable, and "cmake --install" did not install it.  Install
- it in the data directory given by GNUInstallDirs, compile that path in,
- and look there after the places beside the executable.
- .
- The list of places is now in one function, used by both the interpreter
- and the editor.
-Author: Barak A. Pearlmutter <bap@debian.org>
-Forwarded: yes
-Last-Update: 2026-12-26
+From: "Barak A. Pearlmutter" <bap@debian.org>
+Date: Tue, 29 Dec 2026 20:49:45 +0000
+Subject: Look for the bundled modules in the installation's data directory
+
+Forwarded: https://github.com/uglymike17/basic256/pull/42
+Applied-Upstream: https://github.com/uglymike17/basic256/commit/ea6311f187bc1cc12a03888650d97b07cebe3b2f
+Last-Update: 2026-12-29
+
+The module library (math.kbs, toolkit.kbs, turtle.kbs) was only looked for
+beside the executable, and "cmake --install" did not install it.  Install
+it in the data directory given by GNUInstallDirs, compile that path in,
+and look there after the places beside the executable.
+
+The list of places is now in one function, used by both the interpreter
+and the editor.
+---
+ CMakeLists.txt               | 11 +++++++++
+ src/core/IncludeResolver.cpp | 53 +++++++++++++++++++++++++++-----------------
+ src/core/IncludeResolver.h   |  9 +++++++-
+ src/gui/ProgramSymbols.cpp   |  8 +++----
+ 4 files changed, 55 insertions(+), 26 deletions(-)
 
 diff --git a/CMakeLists.txt b/CMakeLists.txt
 index b20c4cb..4a89156 100644
